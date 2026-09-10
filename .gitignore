@@ -1,4 +1,4 @@
-build
+build*
 *.cache
 # Prerequisites
 *.d
@@ -46,3 +46,5 @@ build
 *.drawio.bkp
 
 *.luarc.json
+
+__pycache__*

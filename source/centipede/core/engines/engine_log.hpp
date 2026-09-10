@@ -10,6 +10,7 @@ namespace centipede::core::engine
      */
     struct Log
     {
+        // NOLINTBEGIN (misc-non-private-member-variables-in-classes)
         uint64_t n_entries_read = 0;               //!< Total number of entries read.
         uint64_t n_entries_success = 0;            //!< Total number of entries used for updating global parameters.
         uint64_t n_entries_low_stat = 0;           //!< Total number of unused entries because of low stat.
@@ -17,6 +18,7 @@ namespace centipede::core::engine
         uint64_t n_entries_rejected =
             0; //!< Total number of unused entries because of p-value below the significance level.
 
+        // NOLINTEND (misc-non-private-member-variables-in-classes)
         auto operator+=(const Log& other) -> Log&
         {
             n_entries_read += other.n_entries_read;

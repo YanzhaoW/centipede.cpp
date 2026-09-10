@@ -10,12 +10,12 @@
 #include "centipede/core/engines/result.hpp"
 #include "centipede/data/entry.hpp"
 #include "centipede/data/entrypoint.hpp"
+#include "centipede/util/error_code.hpp"
 #include "centipede/util/error_types.hpp"
 #include "centipede/util/return_types.hpp"
 #include <algorithm>
 #include <assert.hpp>
 #include <cstddef>
-#include <expected>
 #include <functional>
 #include <ranges>
 #include <unordered_map>
@@ -47,6 +47,8 @@ namespace centipede::core::engine
         };
 
         ~Master() = default;
+        auto operator=(const Master&) -> Master& = delete;
+        auto operator=(Master&&) -> Master& = delete;
         Master(const Master& other) = delete;
         Master(const Master&& other) = delete;
         auto operator()(const Master& other) -> Master& = delete;
@@ -57,15 +59,16 @@ namespace centipede::core::engine
         using DataTypeUsed = DataType;
         using Conf = Config<DataType>;
 
-        explicit Master(const Conf& config)
-            : config_{ config }
+        explicit Master(Conf config)
+            : config_{ std::move(config) }
             , par_id_map_{ config_.n_globals, config_.fixed_parameter_ids }
             , slave_engine_{ config_ }
         {
             result_.parameters.reserve(config_.n_globals);
-            config_.global_init_values = std::views::iota(0UZ, config_.n_globals) |
-                                         std::views::transform([](auto idx) { return std::pair{ idx, DataType{} }; }) |
-                                         std::ranges::to<std::unordered_map<std::size_t, DataType>>();
+            config_.global_init_values =
+                std::views::iota(0UZ, config_.n_globals) |
+                std::views::transform([](auto idx) -> auto { return std::pair{ idx, DataType{} }; }) |
+                std::ranges::to<std::unordered_map<std::size_t, DataType>>();
         }
 
         /**
@@ -74,19 +77,16 @@ namespace centipede::core::engine
          * The global derivative values are sorted in ascending order by global parameter indicies.
          * @param entry_point Current entrypoint to be filled.
          * @return An expected value. True when the filling is successful.
-         * #centipede::ErrorCode::handler_incomp_n_locals if local parameter numbers are changed during the current
-         * entry.
          */
         template <std::size_t NLocals, std::size_t NGlobals>
         [[nodiscard]] auto add_entrypoint(const EntryPoint<NLocals, NGlobals>& entry_point) -> VoidError
         {
             return check_entrypoint_valid(entry_point)
                 .transform(
-                    [this, &entry_point]() -> auto
+                    [this, &entry_point] -> auto
                     {
                         current_state_.entry.n_locals = entry_point.get_n_locals();
                         add_measurement(entry_point);
-                        add_sigma(entry_point);
                         add_locals(entry_point);
                         add_globals(entry_point);
                         ++current_state_.next_point_index;
@@ -127,14 +127,14 @@ namespace centipede::core::engine
 
             log_ += slave_engine_.get_log();
 
-            return (result.error_status == ErrorCode::success) ? VoidError{} : std::unexpected{ result.error_status };
+            return (result.error_status == ErrorType::success) ? VoidError{} : ErrorCode::Error(result.error_status);
         }
 
-        auto set_global_init_value(std::size_t global_par_idx, DataType val) -> VoidStr
+        auto set_global_init_value(std::size_t global_par_idx, DataType val) -> VoidError
         {
             if (global_par_idx >= config_.n_globals)
             {
-                return std::unexpected{ "Global parameter index (0-based)" };
+                return ErrorCode::Error("Global parameter index (0-based)");
             }
 #ifdef HAS_LIBASSERT
             debug_assert(config_.fixed_parameter_ids.contains(global_par_idx));
@@ -146,12 +146,12 @@ namespace centipede::core::engine
             return {};
         }
 
-        auto set_global_init_values(const auto& global_init_values) -> VoidStr
+        auto set_global_init_values(const auto& global_init_values) -> VoidError
         {
 
             for (auto& [key, value] : config_.global_init_values)
             {
-                auto value_iter = global_init_values.find(key);
+                const auto value_iter = global_init_values.find(key);
 
                 if (value_iter == global_init_values.end())
                 {
@@ -192,7 +192,6 @@ namespace centipede::core::engine
             current_state_.entry.global_derivs.clear();
             current_state_.entry.local_derivs.clear();
             current_state_.entry.measurements.clear();
-            current_state_.entry.sigmas.clear();
             current_state_.entry.n_locals.reset();
         }
 
@@ -201,31 +200,34 @@ namespace centipede::core::engine
             const auto n_locals = entry_point.get_n_locals();
             if (current_state_.entry.n_locals.has_value() and current_state_.entry.n_locals.value() != n_locals)
             {
-                return std::unexpected{ ErrorCode::handler_incomp_n_locals };
+                return ErrorCode::Error(ErrorType::handler_incomp_n_locals);
             }
             const auto n_globals = config_.n_globals;
             if (std::ranges::any_of(entry_point.get_globals(),
                                     [n_globals](const auto& idx_value) -> bool
                                     { return idx_value.first >= n_globals; }))
             {
-                return std::unexpected{ ErrorCode::analysis_global_idx_too_large };
+                return ErrorCode::Error(ErrorType::analysis_global_idx_too_large);
+            }
+            if (entry_point.get_measurement().error == 0.)
+            {
+                return ErrorCode::Error(ErrorType::input_zero_error);
             }
             return {};
         }
 
         auto add_measurement(const auto& entry_point)
         {
-            auto initial_value_offset = std::ranges::fold_left(
+            const auto initial_value_offset = std::ranges::fold_left(
                 entry_point.get_globals() |
                     std::views::transform(
                         [this](const auto& idx_value) -> DataType
-                        { return idx_value.second * config_.global_init_values.at(idx_value.first); }),
+                        { return idx_value.second.value * config_.global_init_values.at(idx_value.first); }),
                 DataType{},
                 std::plus{});
-            current_state_.entry.measurements.push_back(entry_point.get_measurement() - initial_value_offset);
+            current_state_.entry.measurements.emplace_back(entry_point.get_measurement().value - initial_value_offset,
+                                                           entry_point.get_measurement().error);
         }
-
-        auto add_sigma(const auto& entry_point) { current_state_.entry.sigmas.push_back(entry_point.get_sigma()); }
 
         auto add_locals(const auto& entry_point)
         {

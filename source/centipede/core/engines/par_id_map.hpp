@@ -28,7 +28,7 @@ namespace centipede::core
          * @param n_pars Total number of global parameters.
          * @param fixed_pars A set of indices of fixed global parameters.
          */
-        ParIdMap(std::size_t n_pars, const std::set<std::size_t>& fixed_pars = {})
+        explicit ParIdMap(std::size_t n_pars, const std::set<std::size_t>& fixed_pars = {})
         {
             for (const auto [par_id, unfixed_par_id] : std::views::zip_transform(
                      [](const auto unfixed_par_id, const auto par_id) -> std::pair<std::size_t, std::size_t>
@@ -48,9 +48,10 @@ namespace centipede::core
          * @param par_id Global parameter index.
          * @return Unfixed parameter index.
          */
-        auto get_unfixed_par_id(std::size_t par_id) const -> std::optional<std::size_t>
+        [[nodiscard]] auto get_unfixed_par_id(std::size_t par_id) const -> std::optional<std::size_t>
         {
-            if (auto unfixed_par_iter = unfixed_par_id_map_.find(par_id); unfixed_par_iter != unfixed_par_id_map_.end())
+            if (const auto unfixed_par_iter = unfixed_par_id_map_.find(par_id);
+                unfixed_par_iter != unfixed_par_id_map_.end())
             {
                 return unfixed_par_iter->second;
             }
@@ -63,9 +64,9 @@ namespace centipede::core
          * @param par_id Unfixed global parameter index.
          * @return Global parameter index.
          */
-        auto get_par_id(std::size_t par_id) const -> std::size_t
+        [[nodiscard]] auto get_par_id(std::size_t par_id) const -> std::size_t
         {
-            auto par_iter = unfixed_par_id_inverse_map_.find(par_id);
+            const auto par_iter = unfixed_par_id_inverse_map_.find(par_id);
 #if HAS_LIBASSERT
             debug_assert(par_iter != unfixed_par_id_inverse_map_.end());
 #else

@@ -1,7 +1,7 @@
 #include "centipede/cli/application.hpp"
-#include "centipede/cli/spdlog_stream.hpp" // IWYU pragma: keep
+#include "centipede/cli/cxxopts_formatter.hpp" // IWYU pragma: keep
 #include "centipede/util/return_types.hpp"
-#include <cstdio>
+#include <cstdio> // IWYU pragma: keep
 #include <cstdlib>
 #include <cxxopts.hpp>
 #include <format>
@@ -11,9 +11,9 @@
 #include <spdlog/spdlog.h>
 #include <string>
 
-using centipede::VoidStr;
+using centipede::VoidError;
 
-auto main(int argc, char** argv) -> int
+auto main(int argc, const char* const* argv) -> int
 {
     auto args = cxxopts::Options{ "centipede", "Command line interface of centipede project." };
 
@@ -28,8 +28,13 @@ auto main(int argc, char** argv) -> int
                        cxxopts::value(log_level)->default_value(std::string{ magic_enum::enum_name(log_level) }));
     args.add_options()(
         "c,config", "Configuration lua file to be used.", cxxopts::value(config_filename)->default_value("config.lua"));
+    args.add_options()(
+        "i,input-filename", "Set the input data filename", cxxopts::value(input_filename)->default_value(""));
+    args.add_options()("o,output-filename",
+                       "Set the output parameter filename.",
+                       cxxopts::value(output_par_filename)->default_value(""));
 
-    auto result = args.parse(argc, argv);
+    const auto result = args.parse(argc, argv);
 
     if (result.contains("help"))
     {
@@ -44,13 +49,15 @@ auto main(int argc, char** argv) -> int
 
     spdlog::set_level(log_level);
 
-    auto app = centipede::Application{ { .input = { .data_filename = input_filename },
-                                         .output = { .par_filename = output_par_filename } } };
+    auto app = centipede::Application{ {
+        .input = { .data_filename = input_filename },
+        .output = { .par_filename = output_par_filename },
+    } };
 
     auto is_ok = app.use_config(config_filename)
-                     .and_then([&app] -> VoidStr { return app.init(); })
-                     .and_then([&app] -> VoidStr { return app.run(); })
-                     .and_then([&app] -> VoidStr { return app.save_output(); });
+                     .and_then([&app] -> VoidError { return app.init(); })
+                     .and_then([&app] -> VoidError { return app.run(); })
+                     .and_then([&app] -> VoidError { return app.save_output(); });
 
     if (not is_ok)
     {

@@ -28,4 +28,5 @@ FormatStyle: 'file'
 HeaderFilterRegex: '.*'
 
 CheckOptions:
-  - readability-identifier-length.IgnoredExceptionVariableNames: '^(e|_)$'
+  - key: readability-identifier-length.IgnoredVariableNames
+    value: '^_$'

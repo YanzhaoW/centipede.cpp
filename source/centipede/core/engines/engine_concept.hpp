@@ -20,7 +20,7 @@ namespace centipede::core::engine
     template <MatrixEngine engine_type, typename DataType>
     concept EngineLike = requires(Engine<engine_type, DataType> engine,
                                   Result<DataType>& result,
-                                  typename Engine<engine_type, DataType>::Globals& globals,
+                                  Engine<engine_type, DataType>::Globals& globals,
                                   const ParIdMap& par_map) {
         typename Engine<engine_type, DataType>;
         typename Engine<engine_type, DataType>::Globals;
