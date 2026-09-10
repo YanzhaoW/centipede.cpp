@@ -28,5 +28,5 @@ namespace centipede::core::engine
 
 namespace centipede
 {
-    using MatrixEngine = core::engine::MatrixEngine;
+    using core::engine::MatrixEngine;
 }

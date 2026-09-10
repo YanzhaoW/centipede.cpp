@@ -46,4 +46,5 @@ SpaceBeforeAssignmentOperators: true
 ContinuationIndentWidth: 4
 CommentPragmas: '^ IWYU pragma:'
 SpaceBeforeParens: ControlStatements
+QualifierAlignment: Left
 ...

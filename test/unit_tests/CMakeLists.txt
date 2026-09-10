@@ -2,11 +2,12 @@ target_sources(
     unit_test
     PRIVATE
         test_base_engine.cpp
-        test_binary_writer.cpp
-        test_formatter.cpp
-        test_eigen_engine.cpp
         test_binary_reader.cpp
+        test_binary_writer.cpp
+        test_capnproto_writer.cpp
+        test_eigen_engine.cpp
         test_entry.cpp
+        test_formatter.cpp
         test_handler.cpp
         test_master_engine.cpp
 )

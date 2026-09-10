@@ -17,7 +17,7 @@ runs:
     - name: install and env vars
       run: |
         dnf upgrade -y
-        dnf install -y conan hostname gsl-devel
+        dnf install -y conan hostname gsl-devel perl-core
         cd $GITHUB_WORKSPACE/..
         echo "PARENT_DIR=$PWD" >> $GITHUB_ENV
         export CONAN_HOME=$PWD/.conan2
@@ -49,7 +49,7 @@ runs:
         mode: ${{ inputs.need_mps }}
       run: |
         cd ${PARENT_DIR}
-        git clone https://gitlab.ikp.uni-koeln.de/lflando/millepededetectorsim.git mps
+        git clone https://github.com/ElFlautando/MillepedeDetectorSim.git mps
         mkdir -p mps/build
         cd mps/build
         if [[ "$mode" == "libc++" ]]; then

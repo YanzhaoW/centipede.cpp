@@ -14,8 +14,8 @@ namespace centipede
     template <typename DataType>
     struct Config
     {
-        DataType chi2_factor = 50.; //!< Down scaling of the chi2 value filter.
-        std::size_t n_globals = 0;  //!< Number of global parameters.
+        DataType chi2_factor = common::default_chi2_factor; //!< Down scaling of the chi2 value filter.
+        std::size_t n_globals = 0;                          //!< Number of global parameters.
         // NOLINTBEGIN (readability-redundant-member-init)
         std::set<std::size_t> fixed_parameter_ids = {};                 //!< IDs of the fixed global parameters.
         std::unordered_map<std::size_t, DataType> global_init_values{}; //!< Init values of global parameters.

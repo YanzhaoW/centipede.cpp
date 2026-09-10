@@ -31,7 +31,7 @@ namespace centipede::cli
              */
             struct InitPar
             {
-                std::string filename; //!< File name containing the inital values of global parameters.
+                std::string filename; //!< File name containing the initial values of global parameters.
                 std::string id;       //!< Column/field name for par ID.
                 std::string value;    //!< Column/field name for init values.
             } init_par{};             //!< Configs for init parameters.
@@ -60,6 +60,8 @@ namespace centipede::cli
     inline auto create_lua_table(sol::state& lua_state, const Config& config) -> sol::table
     {
         auto lua_table = lua_state.create_table();
+
+        // NOLINTBEGIN (cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
         lua_table["input"] = lua_state.create_table();
         lua_table["input"]["data_filename"] = config.input.data_filename;
@@ -91,12 +93,14 @@ namespace centipede::cli
 
         lua_table["hooks"] = lua_state.create_table();
         lua_table["hooks"]["post_entrypoint_read"] = sol::lua_nil;
+        // NOLINTEND (cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
         return lua_table;
     }
 
     inline auto read_lua_table(const sol::table& lua_table, Config& config)
     {
+        // NOLINTBEGIN (cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
         config.input.data_filename = lua_table["input"]["data_filename"].get<std::string>();
 
         config.input.init_par.filename = lua_table["input"]["init_par"]["filename"].get<std::string>();
@@ -125,5 +129,6 @@ namespace centipede::cli
             spdlog::debug("Hook post_entrypoint_read has been set up.");
             config.hooks.post_entrypoint_read = post_entrypoint_read.as<sol::protected_function>();
         }
+        // NOLINTEND (cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     }
 } // namespace centipede::cli
