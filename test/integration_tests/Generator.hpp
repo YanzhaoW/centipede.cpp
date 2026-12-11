@@ -143,7 +143,7 @@ namespace centipede::test
                 });
         }
 
-        auto generate(auto& mps, const mps::MPSConfig& config)
+        void generate(auto& mps, const mps::MPSConfig& config)
         {
             auto entry_point_input = centipede::EntryPoint{};
             spdlog::info("Starting generating simulation data of {} events.", config_.n_events);
