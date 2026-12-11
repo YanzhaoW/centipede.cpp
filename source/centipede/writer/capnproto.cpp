@@ -1,12 +1,12 @@
 #define KJ_STD_COMPAT
 
 #include "capnproto.hpp"
+#include "centipede/util/error_code.hpp"
 #include "centipede/util/return_types.hpp"
 #include "entry.capnp.h"
 #include <capnp/serialize-packed.h>
 #include <cstddef>
 #include <cstdint>
-#include <expected>
 #include <format>
 #include <fstream>
 #include <ios>
@@ -19,7 +19,7 @@ namespace centipede::writer
         output_file_.open(config_.out_filename, std::ios::out | std::ios::binary);
         if (not output_file_.is_open())
         {
-            return ErrorCode::Error( std::format("Cannot open the file {:?}", config_.out_filename) );
+            return ErrorCode::Error(std::format("Cannot open the file {:?}", config_.out_filename));
         }
 
         return {};

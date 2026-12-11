@@ -7,17 +7,16 @@
 #include "centipede/data/ValueError.hpp"
 #include "centipede/data/entry.hpp"
 #include "centipede/util/common_definitions.hpp"
+#include "centipede/util/error_code.hpp"
 #include "centipede/util/error_types.hpp"
 #include "centipede/util/return_types.hpp"
 #include <Eigen/Cholesky>
 #include <Eigen/Core>
 #include <Eigen/Eigenvalues>
-#include <Eigen/Sparse>
 #include <Eigen/SparseCore>
 #include <algorithm>
 #include <cassert>
 #include <cstddef>
-#include <expected>
 #include <limits>
 #include <ranges>
 #include <utility>
@@ -284,7 +283,7 @@ namespace centipede::core::engine
             buffers_.cholesky_solver.solveInPlace(buffers_.local_weighted_square_inv);
             if (buffers_.cholesky_solver.info() != Eigen::ComputationInfo::Success)
             {
-                return ErrorCode::Error( ErrorType::analysis_local_fit_rank_deficit );
+                return ErrorCode::Error(ErrorType::analysis_local_fit_rank_deficit);
             }
 
             buffers_.local_solutions.noalias() =
@@ -302,7 +301,7 @@ namespace centipede::core::engine
 
             if (ndf < 1)
             {
-                return ErrorCode::Error( ErrorType::analysis_local_fit_low_stat );
+                return ErrorCode::Error(ErrorType::analysis_local_fit_low_stat);
             }
 
             buffers_.residual_values.noalias() =

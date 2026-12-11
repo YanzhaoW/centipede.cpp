@@ -134,7 +134,7 @@ namespace centipede::test
 
         EXPECT_CALL(engine, fit_local_pars())
             .Times(1)
-            .WillOnce(testing::Return(ErrorCode::Error( ErrorType::analysis_local_fit_rank_deficit )));
+            .WillOnce(testing::Return(ErrorCode::Error(ErrorType::analysis_local_fit_rank_deficit)));
         EXPECT_CALL(engine, calculate_local_fit_chi_square()).Times(0);
         EXPECT_CALL(engine, update_global_factor_matrix()).Times(0);
         EXPECT_CALL(engine, update_global_rhs_vector()).Times(0);
@@ -153,7 +153,7 @@ namespace centipede::test
 
         EXPECT_CALL(engine, fit_local_pars())
             .Times(1)
-            .WillOnce(testing::Return(ErrorCode::Error( ErrorType::analysis_local_fit_low_stat )));
+            .WillOnce(testing::Return(ErrorCode::Error(ErrorType::analysis_local_fit_low_stat)));
         EXPECT_CALL(engine, calculate_local_fit_chi_square()).Times(0);
         EXPECT_CALL(engine, update_global_factor_matrix()).Times(0);
         EXPECT_CALL(engine, update_global_rhs_vector()).Times(0);

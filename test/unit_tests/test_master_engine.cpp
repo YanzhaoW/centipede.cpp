@@ -2,6 +2,7 @@
 #include "centipede/core/engines/engine_log.hpp"
 #include "centipede/core/engines/par_id_map.hpp"
 #include "centipede/data/ValueError.hpp"
+#include "centipede/util/error_code.hpp"
 #include "shared.hpp"
 #include <cstddef>
 #include <expected>
@@ -192,7 +193,7 @@ namespace centipede::test
     {
         const auto& engine = master_->get_engine();
         EXPECT_CALL(engine, analyze(testing::_))
-            .WillOnce(testing::Return(ErrorCode::Error( ErrorType::analysis_rank_deficit )));
+            .WillOnce(testing::Return(ErrorCode::Error(ErrorType::analysis_rank_deficit)));
         EXPECT_CALL(engine, fill_data(testing::_, testing::_));
 
         auto res = master_->analyze();
@@ -208,7 +209,8 @@ namespace centipede::test
         EXPECT_CALL(*engine_class_, get_log()).WillOnce(::testing::ReturnRef(default_log));
         EXPECT_CALL(*mock_helper_, solve(testing::_, testing::_, testing::_))
             .Times(1)
-            .WillOnce([](const auto&, ResultType& result, const auto&) { result.error_status = ErrorType::success; });
+            .WillOnce([](const auto&, ResultType& result, const auto&) -> void
+                      { result.error_status = ErrorType::success; });
 
         EXPECT_TRUE_RES(master_->solve());
     }
@@ -221,7 +223,7 @@ namespace centipede::test
         EXPECT_CALL(*engine_class_, get_log()).WillOnce(::testing::ReturnRef(default_log));
         EXPECT_CALL(*mock_helper_, solve(testing::_, testing::_, testing::_))
             .Times(1)
-            .WillOnce([](const auto&, ResultType& result, const auto&)
+            .WillOnce([](const auto&, ResultType& result, const auto&) -> void
                       { result.error_status = ErrorType::analysis_rank_deficit; });
 
         auto res = master_->solve();
