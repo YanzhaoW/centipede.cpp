@@ -62,6 +62,8 @@ namespace centipede::test
                 }
                 case none:
                 default:
+                {
+                }
             }
         }
 
