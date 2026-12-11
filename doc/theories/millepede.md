@@ -235,7 +235,7 @@ The three matrices used to construct the factor matrix in equation @f$\eqref{eq:
 
     \mathcal{C}^1 =  
     \begin{bmatrix}
-    \delta_{ii'}\cdot \lambda + \sum_k^m ( \hat{x}^k_i + x^k_i) (\hat{x}^k_{i'} + x^k_{i'})
+    \delta_{ii'}\cdot \lambda^p_i + \sum_k^m ( \hat{x}^k_i + x^k_i) (\hat{x}^k_{i'} + x^k_{i'})
     \end{bmatrix}_{ii',\,n_p \times n_p}
 
 \f}
@@ -267,15 +267,15 @@ Here the square matrix is partitioned into three rows and columns of block matri
 
     \mathcal{M}_{11} &=
     \begin{bmatrix}
-        \delta_{jj'} \lambda + \eta \sum^m_k (\hat{y}_j^k + y_j^k)(\hat{y}_{j'}^k + y_{j'}^k)
+        \delta_{jj'} \lambda^q_j + \eta \sum^m_k (\hat{y}_j^k + y_j^k)(\hat{y}_{j'}^k + y_{j'}^k)
     \end{bmatrix}_{jj'} \notag\\
     \mathcal{M}_{22} &= 
     \begin{bmatrix}
-        \delta_{ii'}\delta_{kk'} \left(\lambda + \frac{1}{(\sigma_i^k)^2} \right) + \delta_{kk'} \eta p_i p_{i'}
+        \delta_{ii'}\delta_{kk'} \left(\lambda^x_{ik} + \frac{1}{(\sigma_i^k)^2} \right) + \delta_{kk'} \eta p_i p_{i'}
     \end{bmatrix}_{(i, k)(i', k')} \notag\\
     \mathcal{M}_{33} &= 
     \begin{bmatrix}
-        \delta_{jj'}\delta_{kk'} \left(\lambda + \frac{1}{(\sigma_j^k)^2} \right) + \delta_{kk'} \eta q_j q_{j'}
+        \delta_{jj'}\delta_{kk'} \left(\lambda^y_{jk} + \frac{1}{(\sigma_j^k)^2} \right) + \delta_{kk'} \eta q_j q_{j'}
     \end{bmatrix}_{(j, k)(j', k')} \\
 
 \f}
@@ -302,15 +302,15 @@ The off-diagonal matrix blocks in @f$\mathcal{\Gamma}@f$ can be expressed as
 
     \mathcal{M}_{12} &=
     \begin{bmatrix}
-        \eta p_{i'} (\hat{y}_j^{k'} + y_j^{k'})
+        \eta \hat{p}_{i'} (\hat{y}_j^{k'} + y_j^{k'})
     \end{bmatrix}_{j(i',k')} \notag \\
     \mathcal{M}_{13} &= 
     \begin{bmatrix}
-        \delta_{jj'} \eta \mathcal{S}^{k'} + \eta q_{j'} (\hat{y}_j^{k'} + y_j^{k'})
+        \delta_{jj'} \eta \mathcal{S}^{k'} + \eta \hat{q}_{j'} (\hat{y}_j^{k'} + y_j^{k'})
     \end{bmatrix}_{j(j', k')} \notag \\
     \mathcal{M}_{23} &= 
     \begin{bmatrix}
-        \delta_{kk'} \eta p_i q_{j'}
+        \delta_{kk'} \eta \hat{p}_i \hat{q}_{j'}
     \end{bmatrix}_{(i, k)(j', k')} \\
 
 \f}
@@ -363,7 +363,7 @@ The @f$\mathbf{g}_1@f$ and @f$\mathbf{g}_2@f$ in the RHS vector of equation @f$\
 
     \mathbf{g_1} &= 
     \begin{bmatrix}
-        \lambda p_i + \eta \sum^m_k \mathcal{S}^k (\hat{x}^k_i + x^k_i)
+        \lambda^p_i (\hat{p}_i - p_i ) + \eta \sum^m_k \mathcal{S}^k (\hat{x}^k_i + x^k_i)
     \end{bmatrix}_{i} \\
     \mathbf{g_2} &= 
     \begin{bmatrix}
@@ -383,15 +383,15 @@ where
 
     \mathbf{d}_1 &=
     \begin{bmatrix}
-        \lambda q_j + \eta \sum^m_k \mathcal{S}^k (\hat{y}^k_j + y^k_j)
+        \lambda^q_j q_j + \eta \sum^m_k \mathcal{S}^k (\hat{y}^k_j + y^k_j)
     \end{bmatrix}_{j} \\
     \mathbf{d}_2 &=
     \begin{bmatrix}
-        \lambda \hat{x}^k_i + \dfrac{\hat{x}^k_i}{(\sigma^k_i)^2} + \eta \mathcal{S}^k p_i
+        \lambda^x_{ik} \hat{x}^k_i + \dfrac{\hat{x}^k_i}{(\sigma^k_i)^2} + \eta \mathcal{S}^k \hat{p}_i
     \end{bmatrix}_{(i, k)} \\
     \mathbf{d}_3 &=
     \begin{bmatrix}
-        \lambda \hat{y}^k_j + \dfrac{\hat{y}^k_j}{(\sigma^k_j)^2} + \eta \mathcal{S}^k q_j
+        \lambda^y_{jk} \hat{y}^k_j + \dfrac{\hat{y}^k_j}{(\sigma^k_j)^2} + \eta \mathcal{S}^k \hat{q}_j
     \end{bmatrix}_{(j, k)}
 \f}
 <!-- LTeX: enabled=true -->

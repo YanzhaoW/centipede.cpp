@@ -70,8 +70,8 @@ The first one can be solved by set the all multiplier factors to be one very lar
 <!-- LTeX: enabled=false -->
 \f{align}{
 
-    \mathcal{F}(\mathbf{\hat{x}}^0, \ldots, \mathbf{\hat{x}}^m, \mathbf{p}) =& \sum_{i,\ j} \frac{(\hat{x}^j_i)^2}{2(\sigma^j_i)^2} + \frac{\eta}{2} \sum_j \left(\sum_i (\hat{x}^j_i + x^j_i) p_i\right)^2 \notag \\
-   & + \frac{\lambda}{2} \left(\sum_{i,\ j} (\hat{x}^j_i)^2 + \sum_i (p_i)^2 \right)
+    \mathcal{F}(\mathbf{\hat{x}}^0, \ldots, \mathbf{\hat{x}}^m, \mathbf{\hat{p}}) =& \sum_{i,\ j} \frac{(\hat{x}^j_i)^2}{2(\sigma^j_i)^2} + \frac{\eta}{2} \sum_j \left(\sum_i (\hat{x}^j_i + x^j_i) \hat{p}_i\right)^2 \notag \\
+   & +  \sum_{i,\ j}\frac{\lambda^x_{ij}}{2} (\hat{x}^j_i)^2 + \sum_i \frac{\lambda^p_i}{2} (\hat{p}_i - p_i)^2 
     \label{eq:impl_objective}
 
 \f}
@@ -90,16 +90,16 @@ As is seen from equation @f$\eqref{eq:hessian}@f$, minimization using Newton's m
 
     \newcommand{\elementHeight}{\rule[-2em]{0pt}{4em}}
     \begin{bmatrix}
-        \elementHeight \dfrac{\partial^2\mathcal{F}}{\partial p_i \partial p_{i'}} & \dfrac{\partial^2\mathcal{F}}{\partial p_i \partial \hat{x}_{i'}^{j'}} \\ 
-        \elementHeight \dfrac{\partial^2\mathcal{F}}{\partial p_i \partial \hat{x}_{i'}^j} & \dfrac{\partial^2\mathcal{F}}{\partial \hat{x}_{i}^{j} \partial \hat{x}_{i'}^{j'}}
+        \elementHeight \dfrac{\partial^2\mathcal{F}}{\partial \hat{p}_i \partial \hat{p}_{i'}} & \dfrac{\partial^2\mathcal{F}}{\partial \hat{p}_i \partial \hat{x}_{i'}^{j'}} \\ 
+        \elementHeight \dfrac{\partial^2\mathcal{F}}{\partial \hat{p}_i \partial \hat{x}_{i'}^j} & \dfrac{\partial^2\mathcal{F}}{\partial \hat{x}_{i}^{j} \partial \hat{x}_{i'}^{j'}}
     \end{bmatrix}
     \begin{bmatrix}
-        \elementHeight \delta p_i \\
+        \elementHeight \delta \hat{p}_i \\
         \elementHeight \delta \hat{x}^j_i
     \end{bmatrix}
     = -
     \begin{bmatrix}
-    \elementHeight \dfrac{\partial\mathcal{F}}{\partial p_i} \\
+    \elementHeight \dfrac{\partial\mathcal{F}}{\partial \hat{p}_i} \\
     \elementHeight \dfrac{\partial\mathcal{F}}{\partial \hat{x}_i^j}
     \end{bmatrix}
 
@@ -113,8 +113,8 @@ Using the definition from equation @f$\eqref{eq:impl_objective}@f$, the first-or
 <!-- LTeX: enabled=false -->
 \f{align}{
 
-    \frac{\partial\mathcal{F}}{\partial p_i} &= \lambda p_i + \eta \sum^m_j \left( \sum^n_{i'} p_{i'} (\hat{x}^j_{i'} + x^j_{i'}) \right) (\hat{x}^j_i + x^j_i) \notag \\
-    \frac{\partial\mathcal{F}}{\partial \hat{x}^j_i} &= \lambda \hat{x}_i^j + \frac{\hat{x}_i^j}{(\sigma_i^j)^2} + \eta \left( \sum_{i'}^n p_{i'} (\hat{x}^j_{i'} + x^j_{i'}) \right) p_i
+    \frac{\partial\mathcal{F}}{\partial \hat{p}_i} &= \lambda^p_i (\hat{p}_i - p_i ) + \eta \sum^m_j \left( \sum^n_{i'} \hat{p}_{i'} (\hat{x}^j_{i'} + x^j_{i'}) \right) (\hat{x}^j_i + x^j_i) \notag \\
+    \frac{\partial\mathcal{F}}{\partial \hat{x}^j_i} &= \lambda^x_{ij} \hat{x}_i^j + \frac{\hat{x}_i^j}{(\sigma_i^j)^2} + \eta \left( \sum_{i'}^n \hat{p}_{i'} (\hat{x}^j_{i'} + x^j_{i'}) \right) \hat{p}_i
     \label{eq:impli_first_order}
 \f}
 <!-- LTeX: enabled=true -->
@@ -126,9 +126,9 @@ Further second-order derivatives on the left-side of the equation can be express
 <!-- LTeX: enabled=false -->
 \f{align}{
 
-    \frac{\partial^2\mathcal{F}}{\partial p_i \partial p_{i'}} &= \delta_{ii'} \lambda + \eta \sum^m_j (\hat{x}_i^j + x_i^j)(\hat{x}_{i'}^j + x_{i'}^j) \notag  \\
-    \frac{\partial^2\mathcal{F}}{\partial p_i \partial \hat{x}_{i'}^{j'}} &= \delta_{ii'} \eta \left( \sum^n_{i'} p_{i'} (\hat{x}_{i'}^{j'} + x_{i'}^{j'}) \right) + \eta p_{i'} (\hat{x}_i^{j'} + x_i^{j'}) \notag \\
-    \frac{\partial^2\mathcal{F}}{\partial \hat{x}_{i}^{j} \partial \hat{x}_{i'}^{j'}} &= \delta_{jj'}\delta_{ii'} \left(\lambda + \frac{1}{(\sigma_i^j)^2} \right) + \delta_{jj'} \eta p_i p_{i'}
+    \frac{\partial^2\mathcal{F}}{\partial \hat{p}_i \partial \hat{p}_{i'}} &= \delta_{ii'} \lambda^p_i + \eta \sum^m_j (\hat{x}_i^j + x_i^j)(\hat{x}_{i'}^j + x_{i'}^j) \notag  \\
+    \frac{\partial^2\mathcal{F}}{\partial \hat{p}_i \partial \hat{x}_{i'}^{j'}} &= \delta_{ii'} \eta \left( \sum^n_{i'} \hat{p}_{i'} (\hat{x}_{i'}^{j'} + x_{i'}^{j'}) \right) + \eta \hat{p}_{i'} (\hat{x}_i^{j'} + x_i^{j'}) \notag \\
+    \frac{\partial^2\mathcal{F}}{\partial \hat{x}_{i}^{j} \partial \hat{x}_{i'}^{j'}} &= \delta_{jj'}\delta_{ii'} \left(\lambda^x_{ij} + \frac{1}{(\sigma_i^j)^2} \right) + \delta_{jj'} \eta \hat{p}_i \hat{p}_{i'}
     \label{eq:impli_second_order}
 
 \f}

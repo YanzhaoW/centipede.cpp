@@ -60,7 +60,7 @@ auto main(int argc, char** argv) -> int
     config.detector.spec.parameter_ranges["b"] = MinMaxPair{ .min = 1., .max = 1.5 };
     config.detector.spec.stddevs["a"] = 0.0;
     config.detector.spec.stddevs["b"] = 0.0;
-    config.detector.mille_config.fixed_parameters.at("a") = std::vector{ 0uz };
+    config.detector.mille_config.fixed_parameters.at("a") = std::vector{ 0uz, 20uz };
     config.detector.mille_config.fixed_parameters.at("b") = std::vector<std::size_t>{ 0uz, 20uz };
 
     auto mps = mps::MPS<mps::DetectorType::generalized>{ config };

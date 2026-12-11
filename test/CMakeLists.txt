@@ -28,7 +28,7 @@ target_link_libraries(
         spdlog::spdlog
 )
 
-gtest_discover_tests(unit_test)
+gtest_discover_tests(unit_test DISCOVERY_MODE PRE_TEST)
 
 add_subdirectory(integration_tests)
 

@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from odrpack import odr_fit
 from odrpack.result import F64Array
-from tqdm import tqdm
+from tqdm.auto import tqdm
 from tqdm.contrib.logging import logging_redirect_tqdm
 
 
@@ -60,9 +60,9 @@ class Centipede:
         self,
         schema_path: str,
         n_globals: int,
-        v_lambda: float,
         v_eta: float,
         fixed_pars: list[int] = [],
+        lamb: dict[str, float] = {},
     ):
         self._logger = logging.getLogger(self.__class__.__name__)
         self._logger.setLevel(logging.INFO)
@@ -83,12 +83,29 @@ class Centipede:
             par_id: 0.0 for par_id in range(0, n_globals)
         }
         self._par_results: dict[int, float] = {}
-        self._lambda = v_lambda
+        self._par_errors: dict[int, float] = {}
+        self.lamb = (
+            lamb
+            if lamb
+            else {
+                "p": 10.0,
+                "q": 10.0,
+                "px": 10.0,
+                "qy": 10.0,
+            }
+        )
+
         self._eta = v_eta
         self._buffer = Buffer()
         self._losses = pd.DataFrame()
+        self._total_loss = 0
         self._rhs = np.zeros(shape=(self._n_fit_globals, 1))
         self._factor_mat = np.zeros(
+            shape=(self._n_fit_globals, self._n_fit_globals)
+        )
+        self._smallest_eigens = []
+        self._smallest_eigen = 0
+        self._cov_mat = np.zeros(
             shape=(self._n_fit_globals, self._n_fit_globals)
         )
 
@@ -114,6 +131,13 @@ class Centipede:
                 file
             )
 
+    def get_update(self):
+        par_diffs = [
+            (self._global_init_pars[key] - self._par_results[key]) ** 2
+            for key in self._global_init_pars.keys()
+        ]
+        return np.sum(par_diffs)
+
     @staticmethod
     def cholesky_solve(L, rhs):
         temp = np.linalg.solve(L, rhs)
@@ -132,7 +156,13 @@ class Centipede:
             ):
                 n_loops = event_num if event_num >= 0 else None
                 for event_idx, entry in enumerate(
-                    tqdm(islice(reader, n_loops), total=n_loops)
+                    tqdm(
+                        islice(reader, n_loops),
+                        total=n_loops,
+                        disable=(
+                            self._logger.getEffectiveLevel() >= logging.WARN
+                        ),
+                    )
                 ):
                     self._buffer.event_idx = event_idx
 
@@ -152,30 +182,57 @@ class Centipede:
                     losses.append(self._buffer.loss)
                     try:
                         self._analyze_entry(entry.entrypoint)
+                        self._smallest_eigens.append(
+                            np.min(np.linalg.eigvals(self._buffer.mat_gamma))
+                        )
                     except np.linalg.LinAlgError as err:
                         eigen_values = np.linalg.eigvals(
                             self._buffer.mat_gamma
                         )
                         with np.printoptions(precision=2, floatmode="fixed"):
                             self._logger.error(
-                                f"Cholesky failed: {err}. Eigen values: {eigen_values}"
+                                f"Cholesky failed during the inversion of local parameter matrix: {err}. Eigen values: {eigen_values}"
                             )
 
             self._losses = pd.DataFrame({"losses": losses})
+            self._total_loss = sum(losses)
             self._logger.info(f"{len(losses)} events analyzed")
-            self._logger.info(f"total loss value: {sum(losses)}")
+            self._logger.info(f"total loss value: {self._total_loss}")
 
-    def solve(self):
+    def solve(self) -> bool:
         try:
             mat_factor_l = np.linalg.cholesky(self._factor_mat)
-            par_results = Centipede.cholesky_solve(mat_factor_l, self._rhs)
+
+            self._cov_mat = Centipede.cholesky_solve(
+                mat_factor_l, np.eye(self._rhs.shape[0])
+            )
+
+            par_results = self._cov_mat @ self._rhs
+            # par_results = Centipede.cholesky_solve(mat_factor_l, self._rhs)
             self._set_par_results(par_results)
+            self._smallest_eigen = np.min(np.linalg.eigvals(self._factor_mat))
+
         except np.linalg.LinAlgError as err:
             eigen_values = np.linalg.eigvals(self._factor_mat)
             with np.printoptions(precision=2, floatmode="fixed"):
                 self._logger.error(
                     f"Cholesky failed: {err}. Eigen values: {eigen_values}"
                 )
+            return False
+        return True
+
+    def reset(self):
+        self._smallest_eigen = 0
+        self._smallest_eigens = []
+        self._buffer = Buffer()
+        self._losses = pd.DataFrame()
+        self._total_loss = 0
+        self._rhs = np.zeros(shape=(self._n_fit_globals, 1))
+        self._par_results: dict[int, float] = {}
+        self._par_errors: dict[int, float] = {}
+        self._factor_mat = np.zeros(
+            shape=(self._n_fit_globals, self._n_fit_globals)
+        )
 
     def _local_fit(self, entrypoints: Any, n_locals: int) -> np.ndarray:
         n_points = len(entrypoints)
@@ -236,28 +293,22 @@ class Centipede:
 
     def _set_par_results(self, par_results: np.ndarray):
         par_results = par_results.ravel()
+        variance = np.diag(self._cov_mat)
         for id in range(0, self._n_globals):
             if (mat_id := self._global_id_convert_map.get(id)) is not None:
-                self._par_results[id] = self._global_init_pars[id] - par_results[mat_id]
+                self._par_results[id] = (
+                    self._global_init_pars[id] - par_results[mat_id]
+                )
+                self._par_errors[id] = np.sqrt(np.abs(variance[mat_id]))
             else:
                 self._par_results[id] = self._global_init_pars[id]
+                self._par_errors[id] = 0.0
 
     def _calculate_rhs(self, entrypoints: Any):
-        mat_g1 = np.array(
-            [
-                self._lambda * self._global_init_pars[idx]
-                for idx in range(0, self._n_globals)
-                if idx in self._global_id_convert_map
-            ]
-        ).reshape(-1, 1)
+        mat_g1 = np.zeros(shape=(len(self._global_id_convert_map), 1))
         self._log_matrix_dimension("mat_g1", mat_g1)
 
-        mat_d1 = np.array(
-            [
-                self._lambda * self._buffer.beta[idx]
-                for idx in range(0, self._buffer.n_locals)
-            ]
-        ).reshape(-1, 1)
+        mat_d1 = np.zeros(shape=(self._buffer.n_locals, 1))
         self._log_matrix_dimension("mat_d1", mat_d1)
 
         mat_d2 = np.zeros(shape=(len(self._buffer.global_point_map), 1))
@@ -387,7 +438,7 @@ class Centipede:
         mat_c_1 = np.zeros(
             shape=(self._n_fit_globals, self._n_fit_globals), dtype=float
         )
-        np.fill_diagonal(mat_c_1, self._lambda)
+        np.fill_diagonal(mat_c_1, self._lambda["p"])
         for point_idx, entrypoint in enumerate(entrypoints):
             globals = entrypoint.globalDerivs
             for par_left, par_right in zip(globals, globals):
@@ -407,7 +458,7 @@ class Centipede:
         mat_gamma_11 = np.zeros(
             shape=(self._buffer.n_locals, self._buffer.n_locals)
         )
-        np.fill_diagonal(mat_gamma_11, self._lambda)
+        np.fill_diagonal(mat_gamma_11, self._lambda["q"])
         self._log_matrix_dimension("mat_gamma_11", mat_gamma_11)
         mat_gamma_22 = np.zeros(
             shape=(
@@ -469,7 +520,7 @@ class Centipede:
                     if local_left.id == local_right.id:
                         # TODO: error may be zero
                         mat_gamma_33[map_idx_left, map_idx_right] += (
-                            self._lambda + 1 / local_left.error**2
+                            self._lambda["qy"] + 1 / local_left.error**2
                         )
 
                     mat_gamma_33[map_idx_left, map_idx_right] += (
@@ -549,7 +600,7 @@ class Centipede:
                     if global_left.id == global_right.id:
                         # TODO: error may be zero
                         mat_gamma_22[map_idx_left, map_idx_right] += (
-                            self._lambda + 1 / global_left.error**2
+                            self._lambda["px"] + 1 / global_left.error**2
                         )
 
                     mat_gamma_22[map_idx_left, map_idx_right] += (
@@ -701,6 +752,54 @@ class Centipede:
         )
 
     @property
+    def eta(self):
+        """The eta property."""
+        return self._eta
+
+    @eta.setter
+    def eta(self, value):
+        self._eta = value
+
+    @property
+    def lamb(self):
+        """The lamb property."""
+        return self._lambda
+
+    @lamb.setter
+    def lamb(self, value: dict[str, float]):
+        name_list = ["p", "q", "px", "qy"]
+        if set(value.keys()) != set(name_list):
+            raise ValueError(
+                f"Keys of lambda dictionary must have the following keys: {name_list}"
+            )
+        self._lambda = value
+
+    @property
     def par_results(self):
         """The par_results property."""
         return self._par_results
+
+    @property
+    def par_errors(self):
+        """The par_results property."""
+        return self._par_errors
+
+    @property
+    def total_loss(self):
+        """The total_loss property."""
+        return self._total_loss
+
+    @property
+    def smallest_eigens(self):
+        """The _smallest_eigen property."""
+        return self._smallest_eigens
+
+    @property
+    def smallest_eigen(self):
+        """The _smallest_eigen property."""
+        return self._smallest_eigen
+
+    @property
+    def cov_mat(self):
+        """The cov_mat property."""
+        return self._cov_mat
