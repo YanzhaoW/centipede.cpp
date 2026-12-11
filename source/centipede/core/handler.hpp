@@ -47,7 +47,7 @@ namespace centipede
 
         auto set_global_init_values(const internal::MapLike auto& global_init_values)
         {
-            master_engine_->set_global_init_values(global_init_values);
+            [[maybe_unused]] auto err = master_engine_->set_global_init_values(global_init_values);
         }
 
         auto set_global_init_value(std::size_t global_idx, DataType val) -> VoidError
