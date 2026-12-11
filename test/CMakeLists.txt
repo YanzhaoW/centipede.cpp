@@ -1,3 +1,5 @@
+find_package(mps)
+
 set(COMPILE_OPTIONS
     -Wall
     -Wconversion
@@ -26,6 +28,24 @@ target_link_libraries(
         spdlog::spdlog
 )
 
-gtest_discover_tests(unit_test)
+gtest_discover_tests(unit_test DISCOVERY_MODE PRE_TEST)
 
 add_subdirectory(integration_tests)
+
+if(mps_FOUND)
+    add_executable(generator)
+
+    target_sources(generator PRIVATE generator.cpp)
+    target_compile_options(generator PRIVATE ${COMPILE_OPTIONS})
+    target_link_libraries(
+        generator
+        PRIVATE
+            mps::mps
+            centipede::centipede
+            magic_enum::magic_enum
+            spdlog::spdlog
+            cxxopts::cxxopts
+            glaze::glaze
+    )
+    target_compile_definitions(generator PRIVATE CXXOPTS_NO_EXCEPTIONS)
+endif()

@@ -17,7 +17,7 @@ runs:
     - name: install and env vars
       run: |
         dnf upgrade -y
-        dnf install -y conan hostname gsl-devel
+        dnf install -y conan hostname gsl-devel perl-core
         cd $GITHUB_WORKSPACE/..
         echo "PARENT_DIR=$PWD" >> $GITHUB_ENV
         export CONAN_HOME=$PWD/.conan2
