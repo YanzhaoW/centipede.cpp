@@ -1,6 +1,6 @@
 #pragma once
 
-#include "centipede/util/error_types.hpp"
+#include "centipede/util/errors.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -15,7 +15,7 @@ namespace centipede::core::engine
     template <typename DataType>
     struct Result
     {
-        ErrorType error_status = ErrorType::invalid;          //!< Error enum if existed.
+        Error error_status = Error::invalid;                  //!< Error enum if existed.
         std::size_t rank_deficit = 0;                         //!< Rank deficit value.
         uint64_t n_entries = 0;                               //!< Total number of entries read.
         uint64_t n_entries_rejected = 0;                      //!< Total number of entries rejected.
@@ -50,7 +50,7 @@ struct std::formatter<centipede::Result<DataType>>
         const auto percentage = (result.n_entries == 0) ? 0.
                                                         : static_cast<double>(result.n_entries_rejected) /
                                                               static_cast<double>(result.n_entries) * 100.;
-        if (result.error_status == centipede::ErrorType::success)
+        if (result.error_status == centipede::Error::success)
         {
             return std::format_to(ctx.out(),
                                   "Total entries: {}\t Rejected entries: {}\t Rejected rate: {:.2}%",

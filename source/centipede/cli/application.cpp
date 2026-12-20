@@ -100,24 +100,24 @@ namespace centipede
             const auto has_error = glz::read_file_json(json_obj, config.filename, str_buffer);
             if (has_error)
             {
-                return ErrorCode::Error(glz::format_error(has_error, str_buffer));
+                return MakeError(glz::format_error(has_error, str_buffer));
             }
             if (not json_obj.is_object())
             {
-                return ErrorCode::Error("Parameter initial value file does not contain the valid JSON format!");
+                return MakeError("Parameter initial value file does not contain the valid JSON format!");
             }
 
             if (not json_obj.contains(config.id))
             {
-                return ErrorCode::Error(std::format(
-                    "Parameter initial value (JSON) file does not contain {:?} field for parameter IDs!", config.id));
+                return MakeError("Parameter initial value (JSON) file does not contain {:?} field for parameter IDs!",
+                                 config.id);
             }
 
             if (not json_obj.contains(config.value))
             {
-                return ErrorCode::Error(std::format(
+                return MakeError(
                     "Parameter initial value file (JSON) does not contain {:?} field for parameter initial values!",
-                    config.value));
+                    config.value);
             }
 
             // NOLINTBEGIN (cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
@@ -139,20 +139,20 @@ namespace centipede
             const auto has_error = glz::read_file_csv<glz::colwise>(table, config.filename, str_buffer);
             if (has_error)
             {
-                return ErrorCode::Error(glz::format_error(has_error, str_buffer));
+                return MakeError(glz::format_error(has_error, str_buffer));
             }
 
             if (not table.contains(config.id))
             {
-                return ErrorCode::Error(std::format(
-                    "Parameter initial value (csv) file does not contain {:?} column for parameter IDs!", config.id));
+                return MakeError("Parameter initial value (csv) file does not contain {:?} column for parameter IDs!",
+                                 config.id);
             }
 
             if (not table.contains(config.value))
             {
-                return ErrorCode::Error(std::format(
+                return MakeError(
                     "Parameter initial value file (csv) does not contain {:?} column for parameter initial values!",
-                    config.value));
+                    config.value);
             }
 
             const auto& id_strs = table.at(config.id);
@@ -164,10 +164,10 @@ namespace centipede
                 auto error = std::from_chars(id_str.data(), id_str.data() + id_str.size(), value).ec;
                 if (error != std::errc{})
                 {
-                    return ErrorCode::Error(std::format(
+                    return MakeError(
                         "Error occurred while parsing string {:?} to integers for parameter IDs due to {:?}",
                         id_str,
-                        std::make_error_code(error).message()));
+                        std::make_error_code(error).message());
                 }
                 ids.push_back(value);
             }
@@ -181,10 +181,10 @@ namespace centipede
                 auto error = std::from_chars(value_str.data(), value_str.data() + value_str.size(), value).ec;
                 if (error != std::errc{})
                 {
-                    return ErrorCode::Error(std::format(
+                    return MakeError(
                         "Error occurred while parsing string {:?} to floats for parameter initial value due to {:?}",
                         value_str,
-                        std::make_error_code(error).message()));
+                        std::make_error_code(error).message());
                 }
                 values.push_back(value);
             }
@@ -202,11 +202,11 @@ namespace centipede
         }
         if (init_config.id.empty() or init_config.id.empty())
         {
-            return ErrorCode::Error("Id column name must be specifed to read parameter initial values!");
+            return MakeError("Id column name must be specifed to read parameter initial values!");
         }
         if (init_config.value.empty() or init_config.value.empty())
         {
-            return ErrorCode::Error("Value column name must be specifed to read parameter initial values!");
+            return MakeError("Value column name must be specifed to read parameter initial values!");
         }
 
         return handle_->visit(
@@ -233,7 +233,7 @@ namespace centipede
                 }
                 else
                 {
-                    return ErrorCode::Error(std::format(
+                    return MakeError(std::format(
                         "Cannot read the initial parameters due to the unsupported file extension from the file {:?}",
                         init_config.filename));
                 }
@@ -292,20 +292,20 @@ namespace centipede
                     const auto res = config_.hooks.post_entrypoint_read.value()(&entrypoint);
                     if (not res.valid())
                     {
-                        return ErrorCode::Error(std::format("{}", res.template get<sol::error>().what()));
+                        return MakeError("{}", res.template get<sol::error>().what());
                     }
                 }
 
                 auto is_ok = handle.add_entrypoint(entrypoint);
                 if (not is_ok)
                 {
-                    return ErrorCode::Error(std::format("{}", is_ok.error()));
+                    return MakeError("{}", is_ok.error());
                 }
             }
             auto is_ok = handle.analyze_current_entry();
             if (not is_ok)
             {
-                return ErrorCode::Error(std::format("{}", is_ok.error()));
+                return MakeError("{}", is_ok.error());
             }
         }
         auto& result = results_.emplace_back();
@@ -313,7 +313,7 @@ namespace centipede
         spdlog::info("Run {} finished with \n{}\n Starting to solve global matrices", run_idx, master_engine.get_log());
         if (not is_ok)
         {
-            return ErrorCode::Error(std::format("{}", is_ok.error()));
+            return MakeError("{}", is_ok.error());
         }
         return {};
     }
@@ -375,13 +375,12 @@ namespace centipede
         }
         else
         {
-            return ErrorCode::Error(
-                std::format("Parameter writing does not support the file extension from the filename {:?}!",
-                            config_.output.par_filename));
+            return MakeError("Parameter writing does not support the file extension from the filename {:?}!",
+                             config_.output.par_filename);
         }
         if (err)
         {
-            return ErrorCode::Error(glz::format_error(err, str_buffer));
+            return MakeError(glz::format_error(err, str_buffer));
         }
 
         return {};

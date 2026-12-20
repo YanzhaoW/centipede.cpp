@@ -31,11 +31,13 @@ namespace centipede::core::engine
         class MockHelper
         {
           public:
+            // NOLINTBEGIN (modernize-use-trailing-return-type)
             MOCK_METHOD(void, construct_with, (const Config<DataType>& config), ());
             MOCK_METHOD(void,
                         solve,
                         (const GlobalsType& globals, Result<DataType>& result, const core::ParIdMap& par_map),
                         ());
+            // NOLINTEND (modernize-use-trailing-return-type)
         };
     } // namespace
 
@@ -54,11 +56,13 @@ namespace centipede::core::engine
             mock_helper->solve(globals, result, par_map);
         }
 
+        // NOLINTBEGIN (modernize-use-trailing-return-type)
         MOCK_METHOD(void, add_to_globals, (Globals & globals), (const));
         MOCK_METHOD((VoidError), fill_data, (const Entry<DataType>& entry, const core::ParIdMap&), (const));
         MOCK_METHOD((void), add_to_result, (Result<DataType> & result), (const));
         MOCK_METHOD((ResultError<>), analyze, (double alpha), (const));
         MOCK_METHOD((const core::engine::Log&), get_log, (), (const));
+        // NOLINTEND (modernize-use-trailing-return-type)
 
         static MockHelper<DataType>* mock_helper;
     };
@@ -89,7 +93,7 @@ namespace centipede::test
                 Master::EngineImp::mock_helper = mock_helper_.get();
                 EXPECT_CALL(*mock_helper_, construct_with(testing::_)).Times(1);
                 master_ = std::make_unique<Master>(config_);
-                engine_class_ = &(master_->get_engine());
+                engine_class_ = &master_->get_engine();
             }
 
             void TearDown() override { Master::EngineImp::mock_helper = nullptr; }
@@ -158,7 +162,7 @@ namespace centipede::test
         EXPECT_TRUE_RES(master_->add_entrypoint(first_entrypoint));
         auto res = master_->add_entrypoint(second_entrypoint);
         ASSERT_FALSE(res);
-        EXPECT_EQ(res.error(), ErrorType::handler_incomp_n_locals);
+        EXPECT_EQ(res.error(), Error::handler_incomp_n_locals);
     }
 
     TEST_F(master_engine, add_entrypoint_global_idx_too_large)
@@ -170,7 +174,7 @@ namespace centipede::test
 
         auto res = master_->add_entrypoint(first_entrypoint);
         EXPECT_FALSE(res);
-        EXPECT_EQ(res.error(), ErrorType::analysis_global_idx_too_large);
+        EXPECT_EQ(res.error(), Error::analysis_global_idx_too_large);
     }
 
     TEST_F(master_engine, analyze)
@@ -192,13 +196,12 @@ namespace centipede::test
     TEST_F(master_engine, analyze_fail)
     {
         const auto& engine = master_->get_engine();
-        EXPECT_CALL(engine, analyze(testing::_))
-            .WillOnce(testing::Return(ErrorCode::Error(ErrorType::analysis_rank_deficit)));
+        EXPECT_CALL(engine, analyze(testing::_)).WillOnce(testing::Return(MakeError(Error::analysis_rank_deficit)));
         EXPECT_CALL(engine, fill_data(testing::_, testing::_));
 
         auto res = master_->analyze();
         EXPECT_FALSE(res);
-        EXPECT_EQ(res.error(), ErrorType::analysis_rank_deficit);
+        EXPECT_EQ(res.error(), Error::analysis_rank_deficit);
     }
 
     TEST_F(master_engine, solve)
@@ -210,7 +213,7 @@ namespace centipede::test
         EXPECT_CALL(*mock_helper_, solve(testing::_, testing::_, testing::_))
             .Times(1)
             .WillOnce([](const auto&, ResultType& result, const auto&) -> void
-                      { result.error_status = ErrorType::success; });
+                      { result.error_status = Error::success; });
 
         EXPECT_TRUE_RES(master_->solve());
     }
@@ -224,10 +227,10 @@ namespace centipede::test
         EXPECT_CALL(*mock_helper_, solve(testing::_, testing::_, testing::_))
             .Times(1)
             .WillOnce([](const auto&, ResultType& result, const auto&) -> void
-                      { result.error_status = ErrorType::analysis_rank_deficit; });
+                      { result.error_status = Error::analysis_rank_deficit; });
 
         auto res = master_->solve();
         EXPECT_FALSE(res);
-        EXPECT_EQ(res.error(), ErrorType::analysis_rank_deficit);
+        EXPECT_EQ(res.error(), Error::analysis_rank_deficit);
     }
 } // namespace centipede::test

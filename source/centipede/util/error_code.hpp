@@ -1,6 +1,6 @@
 #pragma once
 
-#include "centipede/util/error_types.hpp"
+#include "centipede/util/errors.hpp"
 #include <expected>
 #include <format>
 #include <string>
@@ -16,21 +16,21 @@ namespace centipede
       public:
         /**
          * @brief Constructor with error type and custom message
-         * @param error_type Error type enum
+         * @param error Error type enum
          * @param msg Error message
          */
-        constexpr ErrorCode(ErrorType error_type, std::string msg)
-            : error_type_{ error_type }
-            , message_{ std::move(msg) }
+        constexpr ErrorCode(Error error, std::string_view msg)
+            : error_{ error }
+            , message_{ msg }
         {
         }
 
         /**
          * @brief Constructor only with error type
-         * @param error_type Error type enum
+         * @param error Error type enum
          */
-        constexpr explicit ErrorCode(ErrorType error_type)
-            : ErrorCode{ error_type, "" }
+        constexpr explicit ErrorCode(Error error)
+            : ErrorCode{ error, "" }
         {
         }
 
@@ -38,23 +38,15 @@ namespace centipede
          * @brief Default constructor
          */
         constexpr ErrorCode()
-            : ErrorCode{ ErrorType::success }
+            : ErrorCode{ Error::success }
         {
         }
 
-        auto operator=(ErrorType error_type) -> ErrorCode&
+        auto operator=(Error error) -> ErrorCode&
         {
-            error_type_ = error_type;
+            error_ = error;
             return *this;
         }
-
-        static auto Error(ErrorType error_type, std::string msg = "")
-        {
-            return std::unexpected{ ErrorCode{ error_type, std::move(msg) } };
-        }
-        static auto Error(const ErrorCode& error_code) { return std::unexpected{ error_code }; }
-
-        static auto Error(std::string msg) { return std::unexpected{ ErrorCode{ ErrorType::any, std::move(msg) } }; }
 
         /**
          * @brief Return the stored error message
@@ -69,55 +61,110 @@ namespace centipede
          * If the error code is set without error message, the error message would be the format string of the error
          * type enum.
          *
-         * @see @ref std::formatter<centipede::ErrorType>
+         * @see @ref std::formatter<centipede::Error>
          */
         [[nodiscard]] constexpr auto what() const -> std::string
         {
             if (message_.empty())
             {
-                return std::format("Error type {:?}: {}", convert_error_type_to_str(error_type_), error_type_);
+                return std::format("Error {:?}.", convert_error_to_str(error_));
             }
-            return std::format("Error type {:?}: {}", convert_error_type_to_str(error_type_), message_);
+            return std::format("Error {:?}. {}", convert_error_to_str(error_), message_);
         };
 
         /**
          * @brief Return the error type enum stored in this error code
          */
-        [[nodiscard]] constexpr auto error() const -> ErrorType { return error_type_; }
+        [[nodiscard]] constexpr auto error() const -> Error { return error_; }
 
         /**
          * @brief Implicit conversion to boolean
          */
-        constexpr explicit operator bool() const { return error_type_ == ErrorType::success; }
+        constexpr explicit operator bool() const { return error_ == Error::success; }
 
         /**
          * @brief Unitary comparison with a error type enum
          *
          * Equal when the stored error types are equal.
          */
-        constexpr auto operator==(const ErrorType& other) const -> bool { return error_type_ == other; };
+        constexpr auto operator==(const Error& other) const -> bool { return error_ == other; };
 
         /**
          * @brief Binary comparison with a error type enum
          *
          * Equal when the stored error types are equal.
          */
-        friend constexpr auto operator==(const ErrorType& left, const ErrorCode& right) -> bool
-        {
-            return right == left;
-        };
+        friend constexpr auto operator==(const Error& left, const ErrorCode& right) -> bool { return right == left; };
 
         /**
          * @brief Comparison with other error code.
          *
          * Equal when the stored error types are equal.
          */
-        constexpr auto operator==(const ErrorCode& other) const -> bool { return error_type_ == other.error_type_; };
+        constexpr auto operator==(const ErrorCode& other) const -> bool { return error_ == other.error_; };
 
       private:
-        ErrorType error_type_ = ErrorType::success;
+        Error error_ = Error::success;
         std::string message_;
     };
+
+    /**
+     * @brief Create an unexpected error with an @ref centipede::Error "Error" value and a message.
+     *
+     * @param error @ref centipede::Error "Error" enum value.
+     * @param msg Message.
+     * @return A centipede::ErrorCode object
+     */
+    inline auto MakeError(Error error, std::string_view msg = "") { return std::unexpected{ ErrorCode{ error, msg } }; }
+
+    /**
+     * @brief Create an unexpected error with a message.
+     *
+     * The @ref centipede::Error "Error" value is centipede::Error::any.
+     * @param msg Message.
+     * @return A centipede::ErrorCode object
+     */
+    inline auto MakeError(std::string_view msg) { return MakeError(Error::any, msg); }
+
+    /**
+     * @brief Create an unexpected error with an `std::expected` object and a message.
+     *
+     * @param res The result return value.
+     * @param msg Message.
+     * @return A centipede::ErrorCode object
+     */
+    template <typename T>
+    auto MakeError(const std::expected<T, ErrorCode>& res, std::string_view msg = "")
+    {
+        return MakeError(res.error().error(), msg);
+    }
+
+    /**
+     * @brief Create an unexpected error with a format message.
+     *
+     * @param fmt Formatter.
+     * @param args Arguments in the formatter.
+     * @return A centipede::ErrorCode object
+     */
+    template <class... Args>
+    inline auto MakeError(std::format_string<Args...> fmt, Args&&... args)
+    {
+        return MakeError(std::format(fmt, std::forward<Args>(args)...));
+    }
+
+    /**
+     * @brief Create an unexpected error with an @ref centipede::Error "Error" and a format message.
+     *
+     * @param error @ref centipede::Error "Error" enum value.
+     * @param fmt Formatter.
+     * @param args Arguments in the formatter.
+     * @return A centipede::ErrorCode object
+     */
+    template <class... Args>
+    inline auto MakeError(Error error, std::format_string<Args...> fmt, Args&&... args)
+    {
+        return MakeError(error, std::format(fmt, std::forward<Args>(args)...));
+    }
 } // namespace centipede
 
 /**

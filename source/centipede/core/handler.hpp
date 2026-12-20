@@ -7,7 +7,7 @@
 #include "centipede/data/entrypoint.hpp"
 #include "centipede/util/common_traits.hpp"
 #include "centipede/util/error_code.hpp"
-#include "centipede/util/error_types.hpp"
+#include "centipede/util/errors.hpp"
 #include "centipede/util/return_types.hpp"
 #include <concepts>
 #include <cstddef>
@@ -61,7 +61,7 @@ namespace centipede
 
             if (n_points == 0)
             {
-                return ErrorCode::Error(ErrorType::analysis_empty_entry);
+                return MakeError(Error::analysis_empty_entry);
             }
 
             return master_engine_->analyze().transform([n_points] -> std::size_t { return n_points; });
@@ -102,11 +102,10 @@ namespace centipede
         {
             if (config.fixed_parameter_ids.size() >= config.n_globals)
             {
-                return ErrorCode::Error(
-                    std::format("Invalid configuration: the number of global parameters ({}) should be larger than "
-                                "the number of fixed global parameters ({})",
-                                config.n_globals,
-                                config.fixed_parameter_ids.size()));
+                return MakeError("Invalid configuration: the number of global parameters ({}) should be larger than "
+                                 "the number of fixed global parameters ({})",
+                                 config.n_globals,
+                                 config.fixed_parameter_ids.size());
             }
             return {};
         }
@@ -120,7 +119,7 @@ namespace centipede
         auto is_ok = Handler<DataType, opt>::check_config(config);
         if (not is_ok)
         {
-            return ErrorCode::Error(is_ok.error());
+            return MakeError(is_ok);
         }
         return Handler<DataType, opt>{ config };
     }

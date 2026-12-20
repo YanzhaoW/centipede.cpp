@@ -11,7 +11,7 @@
 #include "centipede/reader/binary.hpp"              // IWYU pragma: export
 #include "centipede/util/common_definitions.hpp"    // IWYU pragma: export
 #include "centipede/util/eigen_formatter.hpp"       // IWYU pragma: export
-#include "centipede/util/error_types.hpp"           // IWYU pragma: export
+#include "centipede/util/errors.hpp"                // IWYU pragma: export
 #include "centipede/util/return_types.hpp"          // IWYU pragma: export
 #include "centipede/writer/binary.hpp"              // IWYU pragma: export
 #include "centipede/writer/capnproto.hpp"           // IWYU pragma: export

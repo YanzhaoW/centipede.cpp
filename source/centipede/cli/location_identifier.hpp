@@ -32,7 +32,7 @@ namespace centipede::cli
             }
             else
             {
-                return ErrorCode::Error(std::string{ "Failed to retrieve the location of the current executable!" });
+                return MakeError("Failed to retrieve the location of the current executable!");
             }
         }
 
@@ -42,7 +42,7 @@ namespace centipede::cli
             auto size = readlink("/proc/self/exe", exe_str.data(), exe_str.size());
             if (size == -1)
             {
-                return ErrorCode::Error(std::string{ "Failed to retrieve the location of the current executable!" });
+                return MakeError("Failed to retrieve the location of the current executable!");
             }
             if (size < exe_str.size())
             {
@@ -59,7 +59,7 @@ namespace centipede::cli
 
         if (err)
         {
-            return ErrorCode::Error(err.message());
+            return MakeError(err.message());
         }
         return full_path;
     }

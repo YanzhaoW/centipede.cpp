@@ -5,17 +5,17 @@
 
 namespace centipede::test
 {
-    TEST(handler, constructor) { auto handler = centipede::create({ .n_globals = DEFAULT_MAX_GLOBAL_ID }); }
+    TEST(handler, constructor) { const auto handler = centipede::create({ .n_globals = DEFAULT_MAX_GLOBAL_ID }); }
 
     TEST(handler, constructor_float_eigen)
     {
-        auto handler = centipede::create<float>({ .n_globals = DEFAULT_MAX_GLOBAL_ID });
+        const auto handler = centipede::create<float>({ .n_globals = DEFAULT_MAX_GLOBAL_ID });
         ASSERT_TRUE(handler);
     }
 
     TEST(handler, constructor_double_eigen)
     {
-        auto handler = centipede::create<float>({ .n_globals = DEFAULT_MAX_GLOBAL_ID });
+        const auto handler = centipede::create<float>({ .n_globals = DEFAULT_MAX_GLOBAL_ID });
         ASSERT_TRUE(handler);
     }
 
@@ -30,7 +30,7 @@ namespace centipede::test
 
         for (const auto& entry_point : entrypoints)
         {
-            auto err = handler.value().add_entrypoint(entry_point);
+            const auto err = handler.value().add_entrypoint(entry_point);
             EXPECT_TRUE(err.has_value());
         }
         const auto& state = handler.value().get_current_state();
@@ -49,7 +49,7 @@ namespace centipede::test
         ASSERT_TRUE(handler);
         auto res = handler.value().analyze_current_entry();
         EXPECT_FALSE(res);
-        EXPECT_EQ(res.error(), ErrorType::analysis_empty_entry);
+        EXPECT_EQ(res.error(), Error::analysis_empty_entry);
     }
 
     TEST(handler, local_derivs_incomp_numbers)
@@ -61,7 +61,7 @@ namespace centipede::test
         const auto entrypoints = generate_random_entry_points(n_points);
         for (const auto& entry_point : entrypoints)
         {
-            auto err = handler.value().add_entrypoint(entry_point);
+            const auto err = handler.value().add_entrypoint(entry_point);
             EXPECT_TRUE(err.has_value());
         }
         const auto new_entrypoints = generate_random_entry_points(1, 1, 1);
@@ -69,13 +69,13 @@ namespace centipede::test
         {
             auto err = handler.value().add_entrypoint(entry_point);
             ASSERT_FALSE(err.has_value());
-            EXPECT_EQ(err.error(), centipede::ErrorType::handler_incomp_n_locals);
+            EXPECT_EQ(err.error(), centipede::Error::handler_incomp_n_locals);
         }
     }
 
     TEST(handler, n_globals_too_small)
     {
-        auto handler = centipede::create<float>({ .n_globals = 3, .fixed_parameter_ids = { 1, 2, 3 } });
+        const auto handler = centipede::create<float>({ .n_globals = 3, .fixed_parameter_ids = { 1, 2, 3 } });
 
         ASSERT_FALSE(handler);
     }

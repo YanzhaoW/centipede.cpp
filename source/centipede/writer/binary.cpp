@@ -55,7 +55,7 @@ namespace centipede::writer
         output_file_.open(config_.out_filename, std::ios::binary | std::ios::out | std::ios::trunc);
         if (!output_file_.is_open())
         {
-            return ErrorCode::Error(std::format("Failed to open the binary file {:?}", config_.out_filename));
+            return MakeError("Failed to open the binary file {:?}", config_.out_filename);
         }
         return {};
     }
@@ -65,7 +65,7 @@ namespace centipede::writer
         assert(data_buffer_.first.size() == data_buffer_.second.size());
         if (data_buffer_.first.empty())
         {
-            return ErrorCode::Error("Binary writer is not initialized.");
+            return MakeError("Binary writer is not initialized.");
         }
         if (not has_entry_)
         {

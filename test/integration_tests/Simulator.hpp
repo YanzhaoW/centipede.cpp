@@ -3,7 +3,7 @@
 #include "centipede/data/ValueError.hpp"
 #include "centipede/data/entrypoint.hpp"
 #include "centipede/util/common_definitions.hpp"
-#include "centipede/util/error_types.hpp"
+#include "centipede/util/errors.hpp"
 #include "centipede/util/return_types.hpp"
 #include "centipede/writer/binary.hpp"
 #include "centipede/writer/capnproto.hpp"
@@ -202,7 +202,7 @@ namespace centipede::test
 
                 if (not res)
                 {
-                    if (res.error() != centipede::ErrorType::analysis_empty_entry)
+                    if (res.error() != centipede::Error::analysis_empty_entry)
                     {
                         spdlog::error("Error from analyzing the current entry: {}", res.error());
                         spdlog::info("p-value: {}, chi2: {}", state.p_value, state.chi2);

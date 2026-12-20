@@ -14,13 +14,13 @@ namespace centipede::testing
 
     TEST(format, error_code)
     {
-        constexpr auto enums = magic_enum::enum_values<centipede::ErrorType>();
+        constexpr auto enums = magic_enum::enum_values<centipede::Error>();
 
         for (const auto entry : enums)
         {
             const auto error_str = std::format("{}", entry);
             EXPECT_FALSE(error_str.empty());
-            if (entry != centipede::ErrorType::invalid)
+            if (entry != centipede::Error::invalid)
             {
                 EXPECT_NE(error_str, "Error due to no evaluation!");
             }
@@ -29,7 +29,7 @@ namespace centipede::testing
 
     TEST(format, error_code_msg)
     {
-        const auto error_code = ErrorCode{ centipede::ErrorType::any, "Message for the test" };
+        const auto error_code = ErrorCode{ centipede::Error::any, "Message for the test" };
 
         const auto msg = error_code.what();
 
@@ -38,7 +38,7 @@ namespace centipede::testing
 
     TEST(format, error_code_fmt)
     {
-        const auto error_code = ErrorCode{ centipede::ErrorType::any };
+        const auto error_code = ErrorCode{ centipede::Error::any };
 
         const auto msg = std::format("{}", error_code);
 
@@ -47,15 +47,15 @@ namespace centipede::testing
 
     TEST(format, error_code_invalid)
     {
-        auto err = centipede::ErrorType::invalid;
+        auto err = centipede::Error::invalid;
         const auto error_str = std::format("{}", err);
-        EXPECT_EQ(error_str, "Error due to no evaluation!");
+        EXPECT_EQ(error_str, "invalid");
     }
 
     TEST(format, result_success)
     {
         auto result = Result<float>{};
-        result.error_status = ErrorType::success;
+        result.error_status = Error::success;
         const auto format_str = std::format("{}", result);
         EXPECT_FALSE(format_str.empty());
     }
@@ -63,9 +63,9 @@ namespace centipede::testing
     TEST(format, result_error)
     {
         auto result = Result<float>{};
-        result.error_status = ErrorType::analysis_local_fit_rank_deficit;
+        result.error_status = Error::analysis_local_fit_rank_deficit;
         const auto format_str = std::format("{}", result);
-        EXPECT_THAT(format_str, ::testing::HasSubstr(std::format("{}", ErrorType::analysis_local_fit_rank_deficit)));
+        EXPECT_THAT(format_str, ::testing::HasSubstr(std::format("{}", Error::analysis_local_fit_rank_deficit)));
     }
 
     TEST(format, eigen_matrices)
