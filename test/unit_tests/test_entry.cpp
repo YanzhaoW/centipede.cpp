@@ -9,9 +9,9 @@
 template <typename T>
 using ValueError = centipede::ValueError<T>;
 
-TEST(static_entrypoint, constructor) { [[maybe_unused]] auto entry = centipede::EntryPoint<1, 1>{}; }
+TEST(static_entrypoint, constructor) { [[maybe_unused]] const auto entry = centipede::EntryPoint<1, 1>{}; }
 
-TEST(dynamic_entrypoint, constructor) { auto entry = centipede::EntryPoint{}; }
+TEST(dynamic_entrypoint, constructor) { const auto entry = centipede::EntryPoint{}; }
 
 TEST(static_entrypoint, setters)
 {
@@ -47,11 +47,11 @@ TEST(dynamic_entrypoint, setters)
 TEST(static_entrypoint, clear)
 {
     auto entry = centipede::EntryPoint<1, 1>{}.set_locals(1.F).set_globals(std::pair{ 1U, 1.F }).set_measurement(1.);
-    auto old_entry = entry;
+    const auto old_entry = entry;
 
     entry.reset();
 
-    auto default_entry = decltype(entry){};
+    const auto default_entry = decltype(entry){};
     EXPECT_EQ(entry, default_entry);
     EXPECT_NE(entry, old_entry);
 }
@@ -79,10 +79,12 @@ TEST(static_entrypoint, format)
 
 TEST(dynamic_entrypoint, format)
 {
+    // NOLINTBEGIN (cppcoreguidelines-avoid-magic-numbers)
     auto entry = centipede::EntryPoint{}
                      .set_locals(1.23232F)
                      .set_globals(std::pair{ 1U, 3.87864F })
                      .set_measurement(ValueError{ 1.23456F, 0.2345234F });
+    // NOLINTEND (cppcoreguidelines-avoid-magic-numbers)
 
     auto format_str = std::format("{:.2f}", entry);
     EXPECT_STREQ(

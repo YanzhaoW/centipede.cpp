@@ -6,8 +6,8 @@ target_sources(
             FILES
                 common_traits.hpp
                 eigen_formatter.hpp
-                error_types.hpp
+                errors.hpp
                 error_code.hpp
                 return_types.hpp
-    PRIVATE error_types.cpp
+    PRIVATE errors.cpp
 )

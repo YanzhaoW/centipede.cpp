@@ -7,7 +7,7 @@
 #include "centipede/core/engines/result.hpp"
 #include "centipede/data/entry.hpp"
 #include "centipede/util/error_code.hpp"
-#include "centipede/util/error_types.hpp"
+#include "centipede/util/errors.hpp"
 #include "centipede/util/return_types.hpp"
 #include <cstddef>
 #include <gsl/gsl_cdf.h>
@@ -164,17 +164,17 @@ namespace centipede::core::engine
                     }
                     self.state_.is_rejected = true;
                     ++self.log_.n_entries_rejected;
-                    return ErrorCode::Error(ErrorType::analysis_local_fit_rejected);
+                    return MakeError(Error::analysis_local_fit_rejected);
                 })
             .transform_error(
                 [&self](const ErrorCode& err) -> ErrorCode
                 {
                     switch (err.error())
                     {
-                        case ErrorType::analysis_local_fit_rank_deficit:
+                        case Error::analysis_local_fit_rank_deficit:
                             ++self.log_.n_entries_local_rank_deficit;
                             break;
-                        case ErrorType::analysis_local_fit_low_stat:
+                        case Error::analysis_local_fit_low_stat:
                             ++self.log_.n_entries_low_stat;
                             break;
                         default:

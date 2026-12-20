@@ -11,7 +11,7 @@
 #include "centipede/data/entry.hpp"
 #include "centipede/data/entrypoint.hpp"
 #include "centipede/util/error_code.hpp"
-#include "centipede/util/error_types.hpp"
+#include "centipede/util/errors.hpp"
 #include "centipede/util/return_types.hpp"
 #include <algorithm>
 #include <assert.hpp>
@@ -127,14 +127,14 @@ namespace centipede::core::engine
 
             log_ += slave_engine_.get_log();
 
-            return (result.error_status == ErrorType::success) ? VoidError{} : ErrorCode::Error(result.error_status);
+            return (result.error_status == Error::success) ? VoidError{} : MakeError(result.error_status);
         }
 
         auto set_global_init_value(std::size_t global_par_idx, DataType val) -> VoidError
         {
             if (global_par_idx >= config_.n_globals)
             {
-                return ErrorCode::Error("Global parameter index (0-based)");
+                return MakeError("Global parameter index (0-based)");
             }
 #ifdef HAS_LIBASSERT
             debug_assert(config_.fixed_parameter_ids.contains(global_par_idx));
@@ -200,18 +200,18 @@ namespace centipede::core::engine
             const auto n_locals = entry_point.get_n_locals();
             if (current_state_.entry.n_locals.has_value() and current_state_.entry.n_locals.value() != n_locals)
             {
-                return ErrorCode::Error(ErrorType::handler_incomp_n_locals);
+                return MakeError(Error::handler_incomp_n_locals);
             }
             const auto n_globals = config_.n_globals;
             if (std::ranges::any_of(entry_point.get_globals(),
                                     [n_globals](const auto& idx_value) -> bool
                                     { return idx_value.first >= n_globals; }))
             {
-                return ErrorCode::Error(ErrorType::analysis_global_idx_too_large);
+                return MakeError(Error::analysis_global_idx_too_large);
             }
             if (entry_point.get_measurement().error == 0.)
             {
-                return ErrorCode::Error(ErrorType::input_zero_error);
+                return MakeError(Error::input_zero_error);
             }
             return {};
         }

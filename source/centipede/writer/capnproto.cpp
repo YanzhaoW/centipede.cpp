@@ -19,7 +19,7 @@ namespace centipede::writer
         output_file_.open(config_.out_filename, std::ios::out | std::ios::binary);
         if (not output_file_.is_open())
         {
-            return ErrorCode::Error(std::format("Cannot open the file {:?}", config_.out_filename));
+            return MakeError("Cannot open the file {:?}", config_.out_filename);
         }
 
         return {};

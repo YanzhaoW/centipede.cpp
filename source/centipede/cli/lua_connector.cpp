@@ -37,8 +37,8 @@ namespace centipede::cli
         const auto res = lua_state_.safe_script_file(filename);
         if (not res.valid())
         {
-            return ErrorCode::Error(std::format(
-                "Error occurred when reading the lua file {:?}: \n\t{}", filename, res.get<sol::error>().what()));
+            return MakeError(
+                "Error occurred when reading the lua file {:?}: \n\t{}", filename, res.get<sol::error>().what());
         }
         read_struct_from_user_config(config);
         return {};
@@ -66,7 +66,7 @@ namespace centipede::cli
 
                     if (err)
                     {
-                        return ErrorCode::Error(err.message());
+                        return MakeError(err.message());
                     }
                 }
                 return {};

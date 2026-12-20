@@ -3,7 +3,7 @@
 #include "centipede/data/entrypoint.hpp"
 #include "centipede/util/common_definitions.hpp"
 #include "centipede/util/error_code.hpp"
-#include "centipede/util/error_types.hpp"
+#include "centipede/util/errors.hpp"
 #include "centipede/util/return_types.hpp"
 
 #include <cassert>
@@ -185,15 +185,15 @@ namespace centipede::writer
 
         if (entry_point.get_measurement().error <= 0.)
         {
-            return ErrorCode::Error(ErrorType::writer_neg_or_zero_sigma);
+            return MakeError(Error::writer_neg_or_zero_sigma);
         }
         if (data_buffer_.first.empty())
         {
-            return ErrorCode::Error(ErrorType::writer_uninitialized);
+            return MakeError(Error::writer_uninitialized);
         }
         if (not check_buffer_size(NLocals + NGlobals + 2))
         {
-            return ErrorCode::Error(ErrorType::writer_buffer_overflow);
+            return MakeError(Error::writer_buffer_overflow);
         }
 
         const auto old_size = data_buffer_.first.size();
@@ -219,7 +219,7 @@ namespace centipede::writer
         if (not has_entry)
         {
             resize_data_buffer(old_size);
-            return ErrorCode::Error(ErrorType::writer_entrypoint_rejected);
+            return MakeError(Error::writer_entrypoint_rejected);
         }
         return {};
     }

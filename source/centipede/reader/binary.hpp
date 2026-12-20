@@ -3,7 +3,7 @@
 #include "centipede/data/entrypoint.hpp"
 #include "centipede/util/common_definitions.hpp"
 #include "centipede/util/error_code.hpp"
-#include "centipede/util/error_types.hpp"
+#include "centipede/util/errors.hpp"
 #include "centipede/util/return_types.hpp"
 #include <cstddef>
 #include <cstdint>
@@ -192,7 +192,7 @@ namespace centipede::reader
          *
          * Note that this while return false on read error as well as incomplete read operation.
          */
-        [[nodiscard]] auto is_ok() const -> bool { return get_status() == ErrorType::success; }
+        [[nodiscard]] auto is_ok() const -> bool { return get_status() == Error::success; }
 
         /**
          * @brief Getter of raw_entry_buffer
@@ -240,7 +240,7 @@ namespace centipede::reader
             explicit Iterator(Binary* reader_ptr)
                 : reader_{ reader_ptr }
             {
-                reader_->status_ = ErrorType::invalid;
+                reader_->status_ = Error::invalid;
                 ++(*this);
             }
 
@@ -276,12 +276,12 @@ namespace centipede::reader
 
                 if (reader_->is_end_of_file() or result.value() == 0U)
                 {
-                    reader_->status_ = ErrorType::success;
+                    reader_->status_ = Error::success;
                     return *this;
                 }
 
                 current_ = reader_->get_current_entry();
-                reader_->status_ = ErrorType::invalid;
+                reader_->status_ = Error::invalid;
                 return *this;
             }
             /**
@@ -301,7 +301,7 @@ namespace centipede::reader
              *
              * @return Returns true while iteration is not finished.
              */
-            auto operator!=(const Sentinel& /*unused*/) const -> bool { return reader_->status_ == ErrorType::invalid; }
+            auto operator!=(const Sentinel& /*unused*/) const -> bool { return reader_->status_ == Error::invalid; }
 
           private:
             Binary* reader_{};  //!< Associated Binary reader instance.
@@ -330,7 +330,7 @@ namespace centipede::reader
         std::size_t size_{};             //!< Number of Entrypoints in the current entry
         std::size_t n_entries_{};        //!< Total number of entries read by this instance
         bool end_of_file_{ false };      //!< Indicates if end of file is reached. Gets updated on read.
-        ErrorCode status_{ ErrorType::invalid };
+        ErrorCode status_{ Error::invalid };
 
         void reset();
         auto read_entry_to_buffer(uint32_t read_size) -> ResultError<>;
