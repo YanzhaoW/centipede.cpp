@@ -22,7 +22,7 @@ namespace centipede::writer
      *
      * Data is written to the binary file via each entry, which contains different entrypoints (of the type
      * #centipede::EntryPoint). Before any operation, the @ref centipede::writer::Binary::init() "init()" function must
-     * be called, where the file handler is opened and internal buffer resetted, ready for the next data input. When
+     * be called, where the file handle is opened and internal buffer resetted, ready for the next data input. When
      * adding each entrypoint, the writer doesn't write the corresponding data to the binary file, but rather pushes the
      * data to its internal buffer (see @ref Binary::data_buffer_). Data is only written to the binary file after
      * calling @ref centipede::writer::Binary::write_current_entry() "write_current_entry()". All entrypoints added
@@ -144,7 +144,7 @@ namespace centipede::writer
         auto write_current_entry() -> ResultError<std::size_t>;
 
         /**
-         * @brief Manually close the output file handler.
+         * @brief Manually close the output file handle.
          *
          * This function will be called automatically when the destructor is called.
          */
@@ -169,7 +169,7 @@ namespace centipede::writer
         bool has_entry_ = false;
         Config config_;             //!< Member variable for the configuration.
         BufferType data_buffer_;    //!< Data buffer to store entry_point
-        std::ofstream output_file_; //!< Output file handler
+        std::ofstream output_file_; //!< Output file handle
 
         auto check_buffer_size(std::size_t size_to_add) const -> bool;
         auto write_to_binary() -> std::size_t;
@@ -185,15 +185,15 @@ namespace centipede::writer
 
         if (entry_point.get_measurement().error <= 0.)
         {
-            return MakeError(Error::writer_neg_or_zero_sigma);
+            return make_error(Error::writer_neg_or_zero_sigma);
         }
         if (data_buffer_.first.empty())
         {
-            return MakeError(Error::writer_uninitialized);
+            return make_error(Error::writer_uninitialized);
         }
         if (not check_buffer_size(NLocals + NGlobals + 2))
         {
-            return MakeError(Error::writer_buffer_overflow);
+            return make_error(Error::writer_buffer_overflow);
         }
 
         const auto old_size = data_buffer_.first.size();
@@ -219,7 +219,7 @@ namespace centipede::writer
         if (not has_entry)
         {
             resize_data_buffer(old_size);
-            return MakeError(Error::writer_entrypoint_rejected);
+            return make_error(Error::writer_entrypoint_rejected);
         }
         return {};
     }

@@ -1,4 +1,7 @@
-if(NOT EXISTS "${CMAKE_SOURCE_DIR}/util/conan/conan_provider.cmake")
+if(
+    ENABLE_GITSUBMODULE_CHECK
+    AND NOT EXISTS "${CMAKE_SOURCE_DIR}/util/conan/conan_provider.cmake"
+)
     message(
         FATAL_ERROR
         "\n\

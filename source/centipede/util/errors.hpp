@@ -15,7 +15,7 @@ namespace centipede
         invalid,                         //!< Error due to no evaluation!
         success,                         //!< No error. All good!
         any,                             //!< general error types with custom message
-        handler_incomp_n_locals,         //!< Incompatible number of local variables from the current entrypoint.
+        api_incomp_n_locals,             //!< Incompatible number of local variables from the current entrypoint.
         writer_neg_or_zero_sigma,        //!< Zero or negative sigma occurs. See @ref writer::Binary.
         writer_buffer_overflow,          //!< Buffer size is too small for a new entry occurs. See @ref writer::Binary.
         writer_entrypoint_rejected,      //!< Entrypoint is rejected due to absence of non-zero derivs. See @ref

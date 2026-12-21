@@ -18,6 +18,7 @@
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "CMAKE_CXX_EXTENSIONS": "ON",
         "BUILD_TESTING": "ON",
+        "ENABLE_GITSUBMODULE_CHECK": "ON",
         "CMAKE_CXX_SCAN_FOR_MODULES": "OFF"
       }
     },

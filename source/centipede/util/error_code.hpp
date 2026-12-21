@@ -115,7 +115,10 @@ namespace centipede
      * @param msg Message.
      * @return A centipede::ErrorCode object
      */
-    inline auto MakeError(Error error, std::string_view msg = "") { return std::unexpected{ ErrorCode{ error, msg } }; }
+    inline auto make_error(Error error, std::string_view msg = "")
+    {
+        return std::unexpected{ ErrorCode{ error, msg } };
+    }
 
     /**
      * @brief Create an unexpected error with a message.
@@ -124,7 +127,7 @@ namespace centipede
      * @param msg Message.
      * @return A centipede::ErrorCode object
      */
-    inline auto MakeError(std::string_view msg) { return MakeError(Error::any, msg); }
+    inline auto make_error(std::string_view msg) { return make_error(Error::any, msg); }
 
     /**
      * @brief Create an unexpected error with an `std::expected` object and a message.
@@ -134,9 +137,9 @@ namespace centipede
      * @return A centipede::ErrorCode object
      */
     template <typename T>
-    auto MakeError(const std::expected<T, ErrorCode>& res, std::string_view msg = "")
+    auto make_error(const std::expected<T, ErrorCode>& res, std::string_view msg = "")
     {
-        return MakeError(res.error().error(), msg);
+        return make_error(res.error().error(), msg);
     }
 
     /**
@@ -147,9 +150,9 @@ namespace centipede
      * @return A centipede::ErrorCode object
      */
     template <class... Args>
-    inline auto MakeError(std::format_string<Args...> fmt, Args&&... args)
+    inline auto make_error(std::format_string<Args...> fmt, Args&&... args)
     {
-        return MakeError(std::format(fmt, std::forward<Args>(args)...));
+        return make_error(std::format(fmt, std::forward<Args>(args)...));
     }
 
     /**
@@ -161,9 +164,9 @@ namespace centipede
      * @return A centipede::ErrorCode object
      */
     template <class... Args>
-    inline auto MakeError(Error error, std::format_string<Args...> fmt, Args&&... args)
+    inline auto make_error(Error error, std::format_string<Args...> fmt, Args&&... args)
     {
-        return MakeError(error, std::format(fmt, std::forward<Args>(args)...));
+        return make_error(error, std::format(fmt, std::forward<Args>(args)...));
     }
 } // namespace centipede
 

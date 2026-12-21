@@ -1,7 +1,6 @@
 #pragma once
 
 #include "centipede/core/engines/base_engine.hpp"
-#include "centipede/core/engines/engine_types.hpp"
 #include "centipede/core/engines/par_id_map.hpp"
 #include "centipede/core/engines/result.hpp"
 #include "centipede/data/ValueError.hpp"
@@ -35,7 +34,7 @@ namespace centipede::core::engine
      * @brief Engine template specialization for Eigen library implementation.
      */
     template <typename DataType>
-    class Engine<MatrixEngine::eigen, DataType> : public Base<DataType>
+    class Engine<Opt::Method::lms, DataType> : public Base<DataType>
     {
       private:
         /**
@@ -231,7 +230,7 @@ namespace centipede::core::engine
             }
         }
 
-        void fill_local_derivs(const std::vector<typename Entry<DataType>::Deriv>& data)
+        void fill_local_derivs(const std::vector<typename internal::Entry<DataType>::Deriv>& data)
         {
             for (const auto& [point_idx, deriv] : data)
             {
@@ -246,8 +245,8 @@ namespace centipede::core::engine
             }
         }
 
-        auto fill_global_derivs(const std::vector<typename Entry<DataType>::Deriv>& data, const ParIdMap& par_map)
-            -> VoidError
+        auto fill_global_derivs(const std::vector<typename internal::Entry<DataType>::Deriv>& data,
+                                const ParIdMap& par_map) -> VoidError
         {
             triplets_.clear();
 
@@ -283,7 +282,7 @@ namespace centipede::core::engine
             buffers_.cholesky_solver.solveInPlace(buffers_.local_weighted_square_inv);
             if (buffers_.cholesky_solver.info() != Eigen::ComputationInfo::Success)
             {
-                return MakeError(Error::analysis_local_fit_rank_deficit);
+                return make_error(Error::analysis_local_fit_rank_deficit);
             }
 
             buffers_.local_solutions.noalias() =
@@ -301,7 +300,7 @@ namespace centipede::core::engine
 
             if (ndf < 1)
             {
-                return MakeError(Error::analysis_local_fit_low_stat);
+                return make_error(Error::analysis_local_fit_low_stat);
             }
 
             buffers_.residual_values.noalias() =

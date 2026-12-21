@@ -123,7 +123,7 @@ namespace centipede::reader
         [[nodiscard]] auto init() -> VoidError;
 
         /**
-         * @brief Manually close the input file handler.
+         * @brief Manually close the input file handle.
          *
          * This function will be called automatically when the destructor is called.
          */
@@ -326,7 +326,7 @@ namespace centipede::reader
         BufferType entry_buffer_;        //!< A vector containing all entrypoints of the current entry.
         RawBufferType raw_entry_buffer_; //!< A buffer to store raw data coming from file stream.
         Config config_;                  //!< Member variable for the configuration.
-        std::ifstream input_file_;       //!< Input file handler
+        std::ifstream input_file_;       //!< Input file handle.
         std::size_t size_{};             //!< Number of Entrypoints in the current entry
         std::size_t n_entries_{};        //!< Total number of entries read by this instance
         bool end_of_file_{ false };      //!< Indicates if end of file is reached. Gets updated on read.

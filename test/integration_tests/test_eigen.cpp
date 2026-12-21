@@ -1,6 +1,6 @@
 #include "Simulator.hpp"
-#include "centipede/centipede.hpp"
 #include "centipede/cli/cxxopts_formatter.hpp" // IWYU pragma: keep
+#include "centipede/core/api.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -95,17 +95,15 @@ auto main(int argc, char** argv) -> int
 
     const auto n_globals = config.detector.spec.num_modules * 2;
     spdlog::info("Total number of global parameters is: {}", n_globals);
-    auto handler_res = centipede::create<float, { .engine_type = centipede::MatrixEngine::eigen }>(
+    auto api = centipede::create<float, { .method = centipede::Opt::Method::lms }>(
         { .n_globals = n_globals, .fixed_parameter_ids = std::set{ 0UZ, 1UZ, 41UZ } });
 
-    auto& handler = handler_res.value();
-
-    const auto& master_engine = handler.get_master_engine();
+    const auto& master_engine = api->get_master_engine();
     spdlog::debug("par id map: {}", master_engine.get_par_id_map().get_unfixed_par_id_map());
 
     for (const auto _ : std::views::iota(0UZ, n_runs))
     {
-        auto is_ok = simulator.run_once(mps, handler, config);
+        auto is_ok = simulator.run_once(mps, api.value(), config);
         if (not is_ok)
         {
             return EXIT_FAILURE;
@@ -114,7 +112,7 @@ auto main(int argc, char** argv) -> int
 
     simulator.save_output(config);
 
-    simulator.print_result(handler);
+    simulator.print_result(*api);
 
     return EXIT_SUCCESS;
 }

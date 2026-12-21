@@ -1,7 +1,12 @@
-add_library(core SHARED)
+if(ENABLE_STATIC)
+    add_library(core STATIC)
+else()
+    add_library(core SHARED)
+endif()
 add_library(centipede::centipede ALIAS core)
 target_compile_features(core PUBLIC cxx_std_26)
 target_compile_options(core PRIVATE ${common_compile_flags})
+set_target_properties(core PROPERTIES OUTPUT_NAME centipede)
 
 target_sources(
     core
@@ -16,7 +21,7 @@ target_sources(
             BASE_DIRS ${CMAKE_BINARY_DIR}/source
 )
 
-target_link_libraries(core PUBLIC Eigen3::Eigen GSL::gsl)
+target_link_libraries(core PUBLIC Eigen3::Eigen)
 target_link_libraries(core PRIVATE magic_enum::magic_enum)
 
 if(libassert_FOUND)
@@ -27,9 +32,13 @@ endif()
 
 add_subdirectory(core)
 add_subdirectory(util)
+add_subdirectory(data)
 add_subdirectory(writer)
 add_subdirectory(reader)
-add_subdirectory(cli)
+
+if(NOT ENABLE_LIB_BUILD)
+    add_subdirectory(cli)
+endif()
 
 if(ENABLE_COVERAGE)
     target_compile_options(core PUBLIC --coverage)

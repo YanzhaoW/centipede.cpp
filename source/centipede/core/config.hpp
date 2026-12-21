@@ -9,7 +9,30 @@
 namespace centipede
 {
     /**
-     * @brief Configurations for centipede
+     * @class Opt
+     * @brief Compile-time configuration for the @ref centipede::API "API" class
+     */
+    struct Opt
+    {
+        /**
+         * @brief Enumerations for different fitting methods.
+         */
+        enum class Method : uint8_t
+        {
+            lms,          //!< Least mean square
+            odr,          //!< ODR without implicit equation
+            implicit,     //!< Implicit equation with the least mean square
+            implicit_odr, //!< Implicit equation with the ODR
+            mock,         //!< Used for testing
+        };
+
+        Method method = Method::lms;   //!< Method used in the engine
+        bool has_multi_slaves = false; //!< Use taskflow or not.
+    };
+
+    /**
+     * @class Config
+     * @brief Runtime configuration for the @ref centipede::API "API" class
      */
     template <typename DataType>
     struct Config

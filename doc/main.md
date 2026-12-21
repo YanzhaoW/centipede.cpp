@@ -9,7 +9,8 @@ This program includes a header-only library for the direct integration of the al
 <h2> The Basics </h2>
 
 - @ref installation "Installation"
-- @ref basic_usages "Basic usages"
+- @ref library_usage "Library Usage"
+- @ref cli_usage "Command-Line Interface Usage"
 
 <h2> Theories </h2>
 

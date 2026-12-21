@@ -5,7 +5,6 @@
 #include "centipede/core/engines/eigen_engine.hpp" // IWYU pragma: keep
 #include "centipede/core/engines/engine_concept.hpp"
 #include "centipede/core/engines/engine_log.hpp"
-#include "centipede/core/engines/engine_types.hpp"
 #include "centipede/core/engines/par_id_map.hpp"
 #include "centipede/core/engines/result.hpp"
 #include "centipede/data/entry.hpp"
@@ -32,8 +31,8 @@ namespace centipede::core::engine
     /**
      * @brief Master interface class.
      */
-    template <typename DataType, MasterOpt opt = {}>
-        requires EngineLike<opt.engine_type, DataType>
+    template <typename DataType, Opt opt = {}>
+        requires EngineLike<opt.method, DataType>
     class Master
     {
       public:
@@ -43,7 +42,7 @@ namespace centipede::core::engine
         struct State
         {
             std::size_t next_point_index = 0; //!< Index used for each new entrypoint added.
-            Entry<DataType> entry;            //!< Data storing the current entry.
+            internal::Entry<DataType> entry;  //!< Data storing the current entry.
         };
 
         ~Master() = default;
@@ -55,7 +54,7 @@ namespace centipede::core::engine
         auto operator()(const Master&& other) -> Master& = delete;
 
         using ResultType = Result<DataType>;
-        using EngineImp = Engine<opt.engine_type, DataType>;
+        using EngineImp = Engine<opt.method, DataType>;
         using DataTypeUsed = DataType;
         using Conf = Config<DataType>;
 
@@ -127,14 +126,14 @@ namespace centipede::core::engine
 
             log_ += slave_engine_.get_log();
 
-            return (result.error_status == Error::success) ? VoidError{} : MakeError(result.error_status);
+            return (result.error_status == Error::success) ? VoidError{} : make_error(result.error_status);
         }
 
         auto set_global_init_value(std::size_t global_par_idx, DataType val) -> VoidError
         {
             if (global_par_idx >= config_.n_globals)
             {
-                return MakeError("Global parameter index (0-based)");
+                return make_error("Global parameter index (0-based)");
             }
 #ifdef HAS_LIBASSERT
             debug_assert(config_.fixed_parameter_ids.contains(global_par_idx));
@@ -200,18 +199,18 @@ namespace centipede::core::engine
             const auto n_locals = entry_point.get_n_locals();
             if (current_state_.entry.n_locals.has_value() and current_state_.entry.n_locals.value() != n_locals)
             {
-                return MakeError(Error::handler_incomp_n_locals);
+                return make_error(Error::api_incomp_n_locals);
             }
             const auto n_globals = config_.n_globals;
             if (std::ranges::any_of(entry_point.get_globals(),
                                     [n_globals](const auto& idx_value) -> bool
                                     { return idx_value.first >= n_globals; }))
             {
-                return MakeError(Error::analysis_global_idx_too_large);
+                return make_error(Error::analysis_global_idx_too_large);
             }
             if (entry_point.get_measurement().error == 0.)
             {
-                return MakeError(Error::input_zero_error);
+                return make_error(Error::input_zero_error);
             }
             return {};
         }
@@ -233,7 +232,7 @@ namespace centipede::core::engine
         {
             std::ranges::copy(
                 std::views::zip_transform(
-                    [this](auto local_idx, auto deriv) -> Entry<DataType>::Deriv
+                    [this](auto local_idx, auto deriv) -> internal::Entry<DataType>::Deriv
                     { return std::pair{ current_state_.next_point_index, std::pair{ local_idx, deriv } }; },
                     std::views::iota(0),
                     entry_point.get_locals()),
@@ -244,15 +243,16 @@ namespace centipede::core::engine
         {
             std::ranges::copy(
                 entry_point.get_globals() |
-                    std::views::transform([this](const auto& deriv) -> Entry<DataType>::Deriv
+                    std::views::transform([this](const auto& deriv) -> internal::Entry<DataType>::Deriv
                                           { return std::pair{ current_state_.next_point_index, deriv }; }),
                 std::back_inserter(current_state_.entry.global_derivs));
-            std::ranges::sort(current_state_.entry.global_derivs,
-                              [](const Entry<DataType>::Deriv& left, const Entry<DataType>::Deriv& right) -> bool
-                              {
-                                  return left.first < right.first ||
-                                         ((left.first == right.first) && (left.second.first < right.second.first));
-                              });
+            std::ranges::sort(
+                current_state_.entry.global_derivs,
+                [](const internal::Entry<DataType>::Deriv& left, const internal::Entry<DataType>::Deriv& right) -> bool
+                {
+                    return left.first < right.first ||
+                           ((left.first == right.first) && (left.second.first < right.second.first));
+                });
         }
     };
 

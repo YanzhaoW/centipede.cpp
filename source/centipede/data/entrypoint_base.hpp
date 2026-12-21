@@ -78,6 +78,10 @@ namespace centipede::internal
             self.measurement_ = ValueError<data_type>{};
             return std::forward<decltype(self)>(self);
         }
+        /**
+         * @name Setters
+         * @{
+         */
 
         /**
          * @brief Set derivative values of local parameters.
@@ -204,6 +208,14 @@ namespace centipede::internal
         }
 
         /**
+         * @}
+         */
+
+        /**
+         * @name Getter
+         * @{
+         */
+        /**
          * @brief Getter for local derivatives.
          * @param self The dynamic reference to the caller.
          * @return Const reference to the local derivatives.
@@ -222,6 +234,9 @@ namespace centipede::internal
          * @return Value of the measurement.
          */
         [[nodiscard]] auto get_measurement() const -> ValueError<data_type> { return measurement_; }
+        /**
+         * @}
+         */
 
         /**
          * @brief Default spaceship comparison.

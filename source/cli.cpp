@@ -49,7 +49,7 @@ auto main(int argc, const char* const* argv) -> int
 
     spdlog::set_level(log_level);
 
-    auto app = centipede::Application{ {
+    auto app = centipede::cli::Application{ {
         .input = { .data_filename = input_filename },
         .output = { .par_filename = output_par_filename },
     } };

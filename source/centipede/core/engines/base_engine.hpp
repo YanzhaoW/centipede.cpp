@@ -2,15 +2,14 @@
 
 #include "centipede/core/config.hpp"
 #include "centipede/core/engines/engine_log.hpp"
-#include "centipede/core/engines/engine_types.hpp"
 #include "centipede/core/engines/par_id_map.hpp"
 #include "centipede/core/engines/result.hpp"
 #include "centipede/data/entry.hpp"
+#include "centipede/util/common_functions.hpp"
 #include "centipede/util/error_code.hpp"
 #include "centipede/util/errors.hpp"
 #include "centipede/util/return_types.hpp"
 #include <cstddef>
-#include <gsl/gsl_cdf.h>
 #include <utility>
 
 #ifdef HAS_LIBASSERT
@@ -64,9 +63,10 @@ namespace centipede::core::engine
          * @param entry Entry data.
          * @param unfixed_par_id_map Index map of original parameters and unfixed parameters.
          * @return Possible error.
-         * @see #Entry
+         * @see #centipede::internal::Entry
          */
-        auto fill_data(this auto&& self, const Entry<DataType>& entry, const ParIdMap& unfixed_par_id_map) -> VoidError;
+        auto fill_data(this auto&& self, const internal::Entry<DataType>& entry, const ParIdMap& unfixed_par_id_map)
+            -> VoidError;
 
         /**
          * @brief Analyze the data from the current entry.
@@ -118,8 +118,9 @@ namespace centipede::core::engine
     };
 
     template <typename DataType>
-    auto Base<DataType>::fill_data(this auto&& self, const Entry<DataType>& entry, const ParIdMap& unfixed_par_id_map)
-        -> VoidError
+    auto Base<DataType>::fill_data(this auto&& self,
+                                   const internal::Entry<DataType>& entry,
+                                   const ParIdMap& unfixed_par_id_map) -> VoidError
     {
         if (not entry.n_locals)
         {
@@ -148,8 +149,8 @@ namespace centipede::core::engine
             .and_then(
                 [&self, alpha](const auto& ndf_chi2) -> VoidError
                 {
-                    const auto p_value = gsl_cdf_chisq_Q(ndf_chi2.second / self.config_->chi2_factor,
-                                                         static_cast<double>(ndf_chi2.first));
+                    const auto p_value =
+                        common::calculate_cdf_chisq_q(ndf_chi2.second / self.config_->chi2_factor, ndf_chi2.first);
 
                     self.state_.p_value = p_value;
                     self.state_.chi2 = ndf_chi2.second;
@@ -164,7 +165,7 @@ namespace centipede::core::engine
                     }
                     self.state_.is_rejected = true;
                     ++self.log_.n_entries_rejected;
-                    return MakeError(Error::analysis_local_fit_rejected);
+                    return make_error(Error::analysis_local_fit_rejected);
                 })
             .transform_error(
                 [&self](const ErrorCode& err) -> ErrorCode
@@ -189,7 +190,7 @@ namespace centipede::core::engine
     /**
      * @brief Empty base engine class. The real implementation is defined in its specialization.
      */
-    template <MatrixEngine engine_type, typename DataType>
+    template <Opt::Method engine_type, typename DataType>
     class Engine
     {
     };

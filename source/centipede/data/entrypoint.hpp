@@ -50,6 +50,11 @@ namespace centipede
         }
 
         /**
+         * @name Getters
+         * @{
+         */
+
+        /**
          * @brief Getter for local parameter sizes.
          * @return Sizes of local parameters.
          */
@@ -60,6 +65,10 @@ namespace centipede
          * @return Sizes of global parameters.
          */
         [[nodiscard]] auto get_n_globals() const -> std::size_t { return globals_.size(); }
+
+        /**
+         * @}
+         */
 
         /**
          * @brief Add a value to the local derivatives.
@@ -85,8 +94,15 @@ namespace centipede
             return *this;
         }
 
+        /// @cond
         using internal::EntryPointBase::set_globals;
         using internal::EntryPointBase::set_locals;
+        /// @endcond
+
+        /**
+         * @name Setters
+         * @{
+         */
 
         /**
          * @brief Set global derivative values from a view.
@@ -131,6 +147,9 @@ namespace centipede
                 std::back_inserter(locals_));
             return *this;
         }
+        /**
+         * @}
+         */
 
         /**
          * @brief Set the capacity of the vector storing the local derivatives
@@ -213,8 +232,15 @@ namespace centipede
          */
         EntryPoint() = default;
 
+        /// @cond
         using internal::EntryPointBase::set_globals;
         using internal::EntryPointBase::set_locals;
+        /// @endcond
+
+        /**
+         * @name Getters
+         * @{
+         */
 
         /**
          * @brief Getter for local parameter sizes.
@@ -229,9 +255,18 @@ namespace centipede
         [[nodiscard]] auto get_n_globals() const -> std::size_t { return NGlobals; }
 
         /**
+         * @}
+         */
+
+        /**
          * @brief Default spaceship comparison.
          */
         constexpr auto operator<=>(const EntryPoint<NLocals, NGlobals>& other) const = default;
+
+        /**
+         * @name Setters
+         * @{
+         */
 
         /**
          * @brief Set global derivative values from a view.
@@ -269,6 +304,10 @@ namespace centipede
             std::ranges::copy(view | std::views::take(NLocals), locals_.begin());
             return *this;
         }
+
+        /**
+         * @}
+         */
 
       private:
         friend EntryPointBase;
@@ -315,7 +354,10 @@ struct std::formatter<centipede::EntryPoint<NLocals, NGlobals>>
             entry.get_locals() |
                 std::views::transform(
                     [this](const auto& val_err) -> auto
-                    { return std::format("{}", centipede::FormatHelper{ val_err, value_error_parse_option }); }) |
+                    {
+                        return std::format("{}",
+                                           centipede::internal::FormatHelper{ val_err, value_error_parse_option });
+                    }) |
                 std::views::join_with(std::string_view{ ", " }),
             entry.get_globals() |
                 std::views::transform(
@@ -323,10 +365,10 @@ struct std::formatter<centipede::EntryPoint<NLocals, NGlobals>>
                     {
                         const auto& [idx, val_err] = idx_val_err;
                         return std::format(
-                            "{{{}: {}}}", idx, centipede::FormatHelper{ val_err, value_error_parse_option });
+                            "{{{}: {}}}", idx, centipede::internal::FormatHelper{ val_err, value_error_parse_option });
                     }) |
                 std::views::join_with(std::string_view{ ", " }),
-            centipede::FormatHelper{ entry.get_measurement(), value_error_parse_option });
+            centipede::internal::FormatHelper{ entry.get_measurement(), value_error_parse_option });
     }
 
   private:

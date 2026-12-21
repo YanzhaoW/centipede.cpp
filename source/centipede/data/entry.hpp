@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace centipede
+namespace centipede::internal
 {
     /**
      * @class Entry
@@ -33,4 +33,4 @@ namespace centipede
         std::vector<Deriv> global_derivs; //!< Global derivatives.
     };
 
-}; // namespace centipede
+}; // namespace centipede::internal

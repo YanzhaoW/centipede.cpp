@@ -2,7 +2,7 @@
 
 #include <format>
 
-namespace centipede
+namespace centipede::internal
 {
 
     /**
@@ -31,18 +31,18 @@ namespace centipede
         const T* data_ptr = nullptr;
         const Formatter* formatter_ptr = nullptr;
     };
-} // namespace centipede
+} // namespace centipede::internal
 
 /**
  * @brief Formatter for format helper
  */
 template <typename T, typename Formatter>
 // NOLINTNEXTLINE (bugprone-std-namespace-modification)
-struct std::formatter<centipede::FormatHelper<T, Formatter>>
+struct std::formatter<centipede::internal::FormatHelper<T, Formatter>>
 {
     static constexpr auto parse(std::format_parse_context& ctx) { return ctx.begin(); }
 
-    static auto format(centipede::FormatHelper<T, Formatter> formatter, std::format_context& ctx)
+    static auto format(centipede::internal::FormatHelper<T, Formatter> formatter, std::format_context& ctx)
     {
         return formatter.get_formatter_ptr()->format(*formatter.get_data_ptr(), ctx);
     }

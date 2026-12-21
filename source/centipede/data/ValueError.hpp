@@ -126,8 +126,8 @@ struct std::formatter<centipede::ValueError<T>>
     {
         return std::format_to(ctx.out(),
                               "{} +/- {}",
-                              centipede::FormatHelper{ value_error.value, parse_option },
-                              centipede::FormatHelper{ value_error.error, parse_option });
+                              centipede::internal::FormatHelper{ value_error.value, parse_option },
+                              centipede::internal::FormatHelper{ value_error.error, parse_option });
     }
 
   private:
