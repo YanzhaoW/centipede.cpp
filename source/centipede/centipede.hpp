@@ -1,11 +1,10 @@
 #pragma once
 
+#include "centipede/core/api.hpp"                   // IWYU pragma: export
 #include "centipede/core/config.hpp"                // IWYU pragma: export
 #include "centipede/core/engines/base_engine.hpp"   // IWYU pragma: export
-#include "centipede/core/engines/engine_types.hpp"  // IWYU pragma: export
 #include "centipede/core/engines/master_engine.hpp" // IWYU pragma: export
 #include "centipede/core/engines/result.hpp"        // IWYU pragma: export
-#include "centipede/core/handler.hpp"               // IWYU pragma: export
 #include "centipede/data/entry.hpp"                 // IWYU pragma: export
 #include "centipede/data/entrypoint.hpp"            // IWYU pragma: export
 #include "centipede/reader/binary.hpp"              // IWYU pragma: export

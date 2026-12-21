@@ -24,70 +24,66 @@
 #include <system_error>
 #include <vector>
 
-namespace centipede
+namespace centipede::cli
 {
-    namespace cli
+    // NOLINTBEGIN (misc-use-internal-linkage)
+    /**
+     * @brief Struct for one line in the parameter output.
+     */
+    struct ParResultRow
     {
+        std::size_t par_id;
+        float init;
+        float value;
+        float sigma;
+        float correction;
+        std::size_t run_id;
+    };
 
-        // NOLINTBEGIN (misc-use-internal-linkage)
-        /**
-         * @brief Struct for one line in the parameter output.
-         */
-        struct ParResultRow
+    /**
+     * @brief Struct for parameter output.
+     */
+    struct ParResult
+    {
+        // NOLINTBEGIN (misc-non-private-member-variables-in-classes)
+        std::vector<std::size_t> par_id;
+        std::vector<float> init;
+        std::vector<float> value;
+        std::vector<float> sigma;
+        std::vector<float> correction;
+        std::vector<std::size_t> run_id;
+        // NOLINTEND (misc-non-private-member-variables-in-classes)
+
+        void reserve(std::size_t size)
         {
-            std::size_t par_id;
-            float init;
-            float value;
-            float sigma;
-            float correction;
-            std::size_t run_id;
-        };
+            par_id.reserve(size);
+            init.reserve(size);
+            value.reserve(size);
+            sigma.reserve(size);
+            correction.reserve(size);
+            run_id.reserve(size);
+        }
 
-        /**
-         * @brief Struct for parameter output.
-         */
-        struct ParResult
+        void push_back(const ParResultRow& row)
         {
-            // NOLINTBEGIN (misc-non-private-member-variables-in-classes)
-            std::vector<std::size_t> par_id;
-            std::vector<float> init;
-            std::vector<float> value;
-            std::vector<float> sigma;
-            std::vector<float> correction;
-            std::vector<std::size_t> run_id;
-            // NOLINTEND (misc-non-private-member-variables-in-classes)
+            par_id.push_back(row.par_id);
+            init.push_back(row.init);
+            value.push_back(row.value);
+            sigma.push_back(row.sigma);
+            correction.push_back(row.correction);
+            run_id.push_back(row.run_id);
+        }
+    };
 
-            void reserve(std::size_t size)
-            {
-                par_id.reserve(size);
-                init.reserve(size);
-                value.reserve(size);
-                sigma.reserve(size);
-                correction.reserve(size);
-                run_id.reserve(size);
-            }
-
-            void push_back(const ParResultRow& row)
-            {
-                par_id.push_back(row.par_id);
-                init.push_back(row.init);
-                value.push_back(row.value);
-                sigma.push_back(row.sigma);
-                correction.push_back(row.correction);
-                run_id.push_back(row.run_id);
-            }
-        };
-
-        /**
-         * @brief Custom JSON config.
-         */
-        struct JsonWriteOpt : glz::opts
-        {
-            bool new_lines_in_arrays = false;
-            uint8_t indentation_width = 2;
-        };
-        // NOLINTEND (misc-use-internal-linkage)
-    } // namespace cli
+    /**
+     * @brief Custom JSON config.
+     */
+    struct JsonWriteOpt : glz::opts
+    {
+        bool new_lines_in_arrays = false;
+        uint8_t indentation_width = 2;
+    };
+    // NOLINTEND (misc-use-internal-linkage)
 
     namespace
     {
@@ -100,22 +96,22 @@ namespace centipede
             const auto has_error = glz::read_file_json(json_obj, config.filename, str_buffer);
             if (has_error)
             {
-                return MakeError(glz::format_error(has_error, str_buffer));
+                return make_error(glz::format_error(has_error, str_buffer));
             }
             if (not json_obj.is_object())
             {
-                return MakeError("Parameter initial value file does not contain the valid JSON format!");
+                return make_error("Parameter initial value file does not contain the valid JSON format!");
             }
 
             if (not json_obj.contains(config.id))
             {
-                return MakeError("Parameter initial value (JSON) file does not contain {:?} field for parameter IDs!",
-                                 config.id);
+                return make_error("Parameter initial value (JSON) file does not contain {:?} field for parameter IDs!",
+                                  config.id);
             }
 
             if (not json_obj.contains(config.value))
             {
-                return MakeError(
+                return make_error(
                     "Parameter initial value file (JSON) does not contain {:?} field for parameter initial values!",
                     config.value);
             }
@@ -139,18 +135,18 @@ namespace centipede
             const auto has_error = glz::read_file_csv<glz::colwise>(table, config.filename, str_buffer);
             if (has_error)
             {
-                return MakeError(glz::format_error(has_error, str_buffer));
+                return make_error(glz::format_error(has_error, str_buffer));
             }
 
             if (not table.contains(config.id))
             {
-                return MakeError("Parameter initial value (csv) file does not contain {:?} column for parameter IDs!",
-                                 config.id);
+                return make_error("Parameter initial value (csv) file does not contain {:?} column for parameter IDs!",
+                                  config.id);
             }
 
             if (not table.contains(config.value))
             {
-                return MakeError(
+                return make_error(
                     "Parameter initial value file (csv) does not contain {:?} column for parameter initial values!",
                     config.value);
             }
@@ -164,7 +160,7 @@ namespace centipede
                 auto error = std::from_chars(id_str.data(), id_str.data() + id_str.size(), value).ec;
                 if (error != std::errc{})
                 {
-                    return MakeError(
+                    return make_error(
                         "Error occurred while parsing string {:?} to integers for parameter IDs due to {:?}",
                         id_str,
                         std::make_error_code(error).message());
@@ -181,7 +177,7 @@ namespace centipede
                 auto error = std::from_chars(value_str.data(), value_str.data() + value_str.size(), value).ec;
                 if (error != std::errc{})
                 {
-                    return MakeError(
+                    return make_error(
                         "Error occurred while parsing string {:?} to floats for parameter initial value due to {:?}",
                         value_str,
                         std::make_error_code(error).message());
@@ -202,15 +198,15 @@ namespace centipede
         }
         if (init_config.id.empty() or init_config.id.empty())
         {
-            return MakeError("Id column name must be specifed to read parameter initial values!");
+            return make_error("Id column name must be specifed to read parameter initial values!");
         }
         if (init_config.value.empty() or init_config.value.empty())
         {
-            return MakeError("Value column name must be specifed to read parameter initial values!");
+            return make_error("Value column name must be specifed to read parameter initial values!");
         }
 
-        return handle_->visit(
-            [this, &init_config](auto& handle) -> VoidError
+        return api_->visit(
+            [this, &init_config](auto& api) -> VoidError
             {
                 auto ids = std::vector<std::size_t>{};
                 auto init_values = std::vector<float>{};
@@ -233,7 +229,7 @@ namespace centipede
                 }
                 else
                 {
-                    return MakeError(std::format(
+                    return make_error(std::format(
                         "Cannot read the initial parameters due to the unsupported file extension from the file {:?}",
                         init_config.filename));
                 }
@@ -242,7 +238,7 @@ namespace centipede
                                          init_config.filename));
                 for (const auto& [gid, init_value] : std::views::zip(ids, init_values))
                 {
-                    [[maybe_unused]] const auto is_ok = handle.set_global_init_value(gid, init_value);
+                    [[maybe_unused]] const auto is_ok = api.set_global_init_value(gid, init_value);
                 }
 
                 return {};
@@ -256,11 +252,11 @@ namespace centipede
 
         results_.reserve(config_.num_of_runs);
 
-        return centipede::create<float, { .engine_type = MatrixEngine::eigen }>(config_.engine)
+        return centipede::create<float, { .method = Opt::Method::lms }>(config_.engine)
             .and_then(
-                [this](auto handle) -> VoidError
+                [this](auto api) -> VoidError
                 {
-                    handle_ = std::make_unique<Handlers>(std::move(handle));
+                    api_ = std::make_unique<APIs>(std::move(api));
                     return set_global_initial_values_from_file(config_.input.init_par);
                 })
             .and_then([this] -> VoidError
@@ -277,10 +273,10 @@ namespace centipede
         return {};
     }
 
-    auto Application::run_once(std::size_t run_idx, auto& reader, auto& handle) -> VoidError
+    auto Application::run_once(std::size_t run_idx, auto& reader, auto& api) -> VoidError
     {
         spdlog::info("Run {} starts ...", run_idx);
-        const auto& master_engine = handle.get_master_engine();
+        const auto& master_engine = api.get_master_engine();
         for (const auto& entry : reader)
         {
             for (const auto& entrypoint : entry)
@@ -292,28 +288,28 @@ namespace centipede
                     const auto res = config_.hooks.post_entrypoint_read.value()(&entrypoint);
                     if (not res.valid())
                     {
-                        return MakeError("{}", res.template get<sol::error>().what());
+                        return make_error("{}", res.template get<sol::error>().what());
                     }
                 }
 
-                auto is_ok = handle.add_entrypoint(entrypoint);
+                auto is_ok = api.add_entrypoint(entrypoint);
                 if (not is_ok)
                 {
-                    return MakeError("{}", is_ok.error());
+                    return make_error("{}", is_ok.error());
                 }
             }
-            auto is_ok = handle.analyze_current_entry();
+            auto is_ok = api.analyze_current_entry();
             if (not is_ok)
             {
-                return MakeError("{}", is_ok.error());
+                return make_error("{}", is_ok.error());
             }
         }
         auto& result = results_.emplace_back();
-        auto is_ok = handle.solve(result);
+        auto is_ok = api.solve(result);
         spdlog::info("Run {} finished with \n{}\n Starting to solve global matrices", run_idx, master_engine.get_log());
         if (not is_ok)
         {
-            return MakeError("{}", is_ok.error());
+            return make_error("{}", is_ok.error());
         }
         return {};
     }
@@ -323,7 +319,7 @@ namespace centipede
         auto par_results = cli::ParResult{};
 
         par_results.reserve((config_.output.only_last_run ? 1 : config_.num_of_runs) + config_.engine.n_globals);
-        const auto& centipede_config = handle_->visit([](auto& handle) -> const auto& { return handle.get_config(); });
+        const auto& centipede_config = api_->visit([](auto& api) -> const auto& { return api.get_config(); });
         const auto& global_init_values = centipede_config.global_init_values;
 
         for (const auto [run_id, result] : std::views::zip(std::views::iota(0UZ), results_))
@@ -375,22 +371,22 @@ namespace centipede
         }
         else
         {
-            return MakeError("Parameter writing does not support the file extension from the filename {:?}!",
-                             config_.output.par_filename);
+            return make_error("Parameter writing does not support the file extension from the filename {:?}!",
+                              config_.output.par_filename);
         }
         if (err)
         {
-            return MakeError(glz::format_error(err, str_buffer));
+            return make_error(glz::format_error(err, str_buffer));
         }
 
         return {};
     }
 
-    void Application::set_global_initial_values(auto& handle)
+    void Application::set_global_initial_values(auto& api)
     {
-        const auto& result = handle.get_result();
-        const auto& global_init_values = handle.get_config().global_init_values;
-        handle.set_global_init_values(global_init_values);
+        const auto& result = api.get_result();
+        const auto& global_init_values = api.get_config().global_init_values;
+        api.set_global_init_values(global_init_values);
     }
 
     auto Application::run() -> VoidError
@@ -399,16 +395,16 @@ namespace centipede
         return reader_.visit(
             [this](auto& reader) -> auto
             {
-                return handle_->visit(
-                    [this, &reader](auto& handle) -> VoidError
+                return api_->visit(
+                    [this, &reader](auto& api) -> VoidError
                     {
                         for (const auto idx : std::views::iota(0UZ, config_.num_of_runs))
                         {
                             if (idx != 0)
                             {
-                                set_global_initial_values(handle);
+                                set_global_initial_values(api);
                             }
-                            if (auto is_ok = run_once(idx, reader, handle); not is_ok)
+                            if (auto is_ok = run_once(idx, reader, api); not is_ok)
                             {
                                 return is_ok;
                             }
@@ -418,4 +414,4 @@ namespace centipede
             });
     }
 
-} // namespace centipede
+} // namespace centipede::cli

@@ -14,6 +14,7 @@
 
 namespace
 {
+    using centipede::internal::Entry;
     namespace engine = centipede::core::engine;
 } // namespace
 
@@ -44,7 +45,7 @@ namespace centipede::core::engine
     /** @cond */
 
     template <typename DataType>
-    class Engine<MatrixEngine::mock, DataType>
+    class Engine<Opt::Method::mock, DataType>
     {
       public:
         using Conf = Config<DataType>;
@@ -68,7 +69,7 @@ namespace centipede::core::engine
     };
 
     template <typename DataType>
-    MockHelper<DataType>* Engine<MatrixEngine::mock, DataType>::mock_helper = nullptr;
+    MockHelper<DataType>* Engine<Opt::Method::mock, DataType>::mock_helper = nullptr;
     /** @endcond */
 } // namespace centipede::core::engine
 
@@ -79,7 +80,7 @@ namespace centipede::test
         class master_engine : public testing::Test
         {
           public:
-            using Master = engine::Master<float, { .engine_type = engine::MatrixEngine::mock }>;
+            using Master = engine::Master<float, { .method = Opt::Method::mock }>;
             using Conf = Master::Conf;
 
           protected:
@@ -162,7 +163,7 @@ namespace centipede::test
         EXPECT_TRUE_RES(master_->add_entrypoint(first_entrypoint));
         auto res = master_->add_entrypoint(second_entrypoint);
         ASSERT_FALSE(res);
-        EXPECT_EQ(res.error(), Error::handler_incomp_n_locals);
+        EXPECT_EQ(res.error(), Error::api_incomp_n_locals);
     }
 
     TEST_F(master_engine, add_entrypoint_global_idx_too_large)
@@ -196,7 +197,7 @@ namespace centipede::test
     TEST_F(master_engine, analyze_fail)
     {
         const auto& engine = master_->get_engine();
-        EXPECT_CALL(engine, analyze(testing::_)).WillOnce(testing::Return(MakeError(Error::analysis_rank_deficit)));
+        EXPECT_CALL(engine, analyze(testing::_)).WillOnce(testing::Return(make_error(Error::analysis_rank_deficit)));
         EXPECT_CALL(engine, fill_data(testing::_, testing::_));
 
         auto res = master_->analyze();

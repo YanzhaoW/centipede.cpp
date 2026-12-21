@@ -18,7 +18,10 @@ include(load_dependencies)
 include(project_config)
 
 add_subdirectory(source)
-add_subdirectory(example)
+
+if(NOT ENABLE_LIB_BUILD)
+    add_subdirectory(example)
+endif()
 
 if(BUILD_TESTING)
     add_subdirectory(test)
@@ -27,3 +30,5 @@ endif()
 if(BUILD_DOC)
     add_subdirectory(doc)
 endif()
+
+include(project_install)

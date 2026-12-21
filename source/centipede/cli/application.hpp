@@ -11,7 +11,7 @@
 #include <variant>
 #include <vector>
 
-namespace centipede
+namespace centipede::cli
 {
 
     /**
@@ -65,17 +65,17 @@ namespace centipede
 
       private:
         using Reader = std::variant<reader::Binary>;
-        using Handlers = std::variant<Handler<float, { .engine_type = MatrixEngine::eigen }>>;
+        using APIs = std::variant<API<float, { .method = Opt::Method::lms }>>;
         cli::LuaConnector lua_connector_;
         Config config_;
         Reader reader_;
         std::vector<Result<float>> results_;
-        std::unique_ptr<Handlers> handle_;
+        std::unique_ptr<APIs> api_;
 
-        auto run_once(std::size_t run_idx, auto& reader, auto& handle) -> VoidError;
+        auto run_once(std::size_t run_idx, auto& reader, auto& api) -> VoidError;
 
         auto set_global_initial_values_from_file(const cli::Config::Input::InitPar& init_config) -> VoidError;
 
-        void set_global_initial_values(auto& handle);
+        void set_global_initial_values(auto& api);
     };
-} // namespace centipede
+} // namespace centipede::cli

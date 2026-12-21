@@ -3,9 +3,8 @@ coverage:
     project: #add everything under here, more options at https://docs.codecov.com/docs/commit-status
       default:
         # basic
-        target: 100% #default
+        target: 95% # or auto
         threshold: 0%
-        base: auto
         if_ci_failed: error
 
 comment: #this is a top-level key

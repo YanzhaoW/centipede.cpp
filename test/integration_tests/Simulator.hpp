@@ -3,6 +3,7 @@
 #include "centipede/data/ValueError.hpp"
 #include "centipede/data/entrypoint.hpp"
 #include "centipede/util/common_definitions.hpp"
+#include "centipede/util/eigen_formatter.hpp" // IWYU pragma: keep
 #include "centipede/util/errors.hpp"
 #include "centipede/util/return_types.hpp"
 #include "centipede/writer/binary.hpp"
@@ -104,7 +105,7 @@ namespace centipede::test
             return {};
         }
 
-        auto run_once(auto& mps, auto& handler, const mps::MPSConfig& config, std::size_t run_idx = 0) -> bool
+        auto run_once(auto& mps, auto& api, const mps::MPSConfig& config, std::size_t run_idx = 0) -> bool
         {
 
             spdlog::info("Starting centipede algorithm with {} events.", config_.n_events);
@@ -116,7 +117,7 @@ namespace centipede::test
                 mps.set_init_t_pars(output_pars_.others.back().fit_pars_t);
             }
 
-            for (auto _ : std::views::iota(0UZ, config_.n_events))
+            for (const auto _ : std::views::iota(0UZ, config_.n_events))
             {
                 auto entry_span = mps.generate_one_entry_data();
 
@@ -144,7 +145,7 @@ namespace centipede::test
                     entry_point_input.reset();
                     entry_point_input.set_measurement(ValueError<float>{ entrypoint.measurement, entrypoint.sigma })
                         .set_globals(entrypoint.globals |
-                                     std::views::transform([](const auto& globals)
+                                     std::views::transform([](const auto& globals) -> auto
                                                            { return std::pair{ globals.first - 1, globals.second }; }))
                         .set_locals(entrypoint.locals);
 
@@ -168,7 +169,7 @@ namespace centipede::test
                             });
                     }
 
-                    auto res = handler.add_entrypoint(entry_point_input);
+                    auto res = api.add_entrypoint(entry_point_input);
                     if (not res)
                     {
                         spdlog::error("Error from adding the current point: {}", res.error());
@@ -186,10 +187,10 @@ namespace centipede::test
                             return 0;
                         });
                 }
-                auto res = handler.analyze_current_entry();
-                const auto& state = handler.get_slave_entry_state();
+                auto res = api.analyze_current_entry();
+                const auto& state = api.get_slave_entry_state();
 
-                const auto& engine = handler.get_slave_engine();
+                const auto& engine = api.get_slave_engine();
                 const auto& buffers = engine.get_buffers();
 
                 spdlog::trace("global factor mat: {}", engine.get_global_factor_matrix());
@@ -210,11 +211,11 @@ namespace centipede::test
                 }
             }
 
-            if (not solve(handler))
+            if (not solve(api))
             {
                 return false;
             }
-            add_pars(mps, handler);
+            add_pars(mps, api);
 
             return true;
         }
@@ -239,13 +240,14 @@ namespace centipede::test
             }
             spdlog::info("Fitting processes finished. Parameters are written to the file {:?}.", config_.par_filename);
 
-            [[maybe_unused]] auto has_error = glz::write_file_json(output_pars_, config_.par_filename, std::string{});
+            [[maybe_unused]] const auto has_error =
+                glz::write_file_json(output_pars_, config_.par_filename, std::string{});
         }
 
-        void print_result(const auto& handler)
+        void print_result(const auto& api)
         {
 
-            const auto& result = handler.get_result();
+            const auto& result = api.get_result();
             spdlog::debug("eigen values: {}", result.eigen_values);
             spdlog::info("result: \n\t{}", result);
             spdlog::debug("par corrections: \n\t{}", result.parameters);
@@ -310,9 +312,9 @@ namespace centipede::test
         std::vector<EntryData> entries;
         std::vector<mps::MillePedeAdaptor::FitInput> local_fit_data;
 
-        void add_pars(const auto& mps, const auto& handler)
+        void add_pars(const auto& mps, const auto& api)
         {
-            const auto& result = handler.get_result();
+            const auto& result = api.get_result();
             auto& pars = output_pars_.others.emplace_back();
 
             pars.init_pars = mps.get_init_pars();
@@ -343,10 +345,10 @@ namespace centipede::test
             pars.fit_pars = mps.get_inverse_transform(std::tie(pars.fit_pars_t, fit_par_error_t)).first;
         }
 
-        auto solve(auto& handler) -> bool
+        auto solve(auto& api) -> bool
         {
             spdlog::info("Solving the equations");
-            auto is_ok = handler.solve();
+            auto is_ok = api.solve();
 
             if (not is_ok)
             {
@@ -359,13 +361,13 @@ namespace centipede::test
         template <typename T>
         void save_data_to_file(const std::vector<T>& data, std::string_view filename)
         {
-            [[maybe_unused]] auto has_error =
+            [[maybe_unused]] const auto has_error =
                 glz::write_file_json<glz::opts{ .minified = true }>(data, filename, std::string{});
         }
 
         void save_config_to_file(const auto& data, std::string_view filename)
         {
-            [[maybe_unused]] auto has_error =
+            [[maybe_unused]] const auto has_error =
                 glz::write_file_json<glz::opts{ .minified = true }>(data, filename, std::string{});
         }
     };

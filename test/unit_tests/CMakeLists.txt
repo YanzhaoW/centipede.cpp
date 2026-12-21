@@ -8,6 +8,6 @@ target_sources(
         test_eigen_engine.cpp
         test_entry.cpp
         test_formatter.cpp
-        test_handler.cpp
+        test_api.cpp
         test_master_engine.cpp
 )

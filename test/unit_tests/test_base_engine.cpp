@@ -14,6 +14,7 @@
 // NOLINTBEGIN (cppcoreguidelines-avoid-magic-numbers)
 namespace centipede::test
 {
+    using internal::Entry;
     namespace
     {
         template <typename DataType>
@@ -32,10 +33,10 @@ namespace centipede::test
             MOCK_METHOD(void, resize_buffers, (), ());
             MOCK_METHOD(void, fill_measurements, (const std::vector<ValueError<DataType>>&), ());
             MOCK_METHOD(void, fill_sigmas, (const std::vector<DataType>&), ());
-            MOCK_METHOD(void, fill_local_derivs, (const std::vector<typename Entry<DataType>::Deriv>&), ());
+            MOCK_METHOD(void, fill_local_derivs, (const std::vector<typename internal::Entry<DataType>::Deriv>&), ());
             MOCK_METHOD(VoidError,
                         fill_global_derivs,
-                        (const std::vector<typename Entry<DataType>::Deriv>&, const core::ParIdMap&),
+                        (const std::vector<typename internal::Entry<DataType>::Deriv>&, const core::ParIdMap&),
                         ());
 
             // Called in analyze method.
@@ -134,7 +135,7 @@ namespace centipede::test
 
         EXPECT_CALL(engine, fit_local_pars())
             .Times(1)
-            .WillOnce(testing::Return(MakeError(Error::analysis_local_fit_rank_deficit)));
+            .WillOnce(testing::Return(make_error(Error::analysis_local_fit_rank_deficit)));
         EXPECT_CALL(engine, calculate_local_fit_chi_square()).Times(0);
         EXPECT_CALL(engine, update_global_factor_matrix()).Times(0);
         EXPECT_CALL(engine, update_global_rhs_vector()).Times(0);
@@ -153,7 +154,7 @@ namespace centipede::test
 
         EXPECT_CALL(engine, fit_local_pars())
             .Times(1)
-            .WillOnce(testing::Return(MakeError(Error::analysis_local_fit_low_stat)));
+            .WillOnce(testing::Return(make_error(Error::analysis_local_fit_low_stat)));
         EXPECT_CALL(engine, calculate_local_fit_chi_square()).Times(0);
         EXPECT_CALL(engine, update_global_factor_matrix()).Times(0);
         EXPECT_CALL(engine, update_global_rhs_vector()).Times(0);

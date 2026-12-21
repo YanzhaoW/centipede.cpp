@@ -6,8 +6,13 @@ target_sources(
             FILES
                 engines/base_engine.hpp
                 engines/eigen_engine.hpp
+                engines/engine_concept.hpp
+                engines/engine_log.hpp
                 engines/master_engine.hpp
-                handler.hpp
+                engines/par_id_map.hpp
+                engines/result.hpp
+                api.hpp
+                config.hpp
 )
 target_compile_definitions(
     core

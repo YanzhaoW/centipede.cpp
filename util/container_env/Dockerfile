@@ -1,4 +1,4 @@
-FROM fedora:44
+FROM fedora:45
 
 ENV CMAKE_GENERATOR=Ninja
 ENV CC=clang

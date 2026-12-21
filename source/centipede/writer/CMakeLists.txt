@@ -23,7 +23,7 @@ if(CapnProto_FOUND)
         PUBLIC FILE_SET publicHeaders TYPE HEADERS FILES capnproto.hpp
         PRIVATE FILE_SET privateHeaders TYPE HEADERS FILES ${CAPNP_HDRS}
     )
-    target_link_libraries(core PUBLIC capnproto::capnproto)
+    target_link_libraries(core PUBLIC CapnProto::capnp)
 
     # TODO: capnproto will implement target integration with codegen
     add_custom_target(generate_entry_capnp DEPENDS ${CAPNP_SRCS} ${CAPNP_HDRS})
