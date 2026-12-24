@@ -24,6 +24,8 @@ Checks: >
   modernize-*,
   performance-*,
   readability-*,
+  -misc-static-assert,
+
 FormatStyle: 'file'
 HeaderFilterRegex: '.*'
 

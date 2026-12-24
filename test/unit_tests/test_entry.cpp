@@ -1,6 +1,5 @@
 #include "centipede/centipede.hpp"
 #include "centipede/data/ValueError.hpp"
-#include <array>
 #include <format>
 #include <gtest/gtest.h>
 #include <utility>

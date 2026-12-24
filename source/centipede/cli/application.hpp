@@ -68,7 +68,7 @@ namespace centipede::cli
         using APIs = std::variant<API<float, { .method = Opt::Method::lms }>>;
         cli::LuaConnector lua_connector_;
         Config config_;
-        Reader reader_;
+        std::unique_ptr<Reader> reader_;
         std::vector<Result<float>> results_;
         std::unique_ptr<APIs> api_;
 

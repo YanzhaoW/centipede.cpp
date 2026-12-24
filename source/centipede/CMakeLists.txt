@@ -7,6 +7,7 @@ add_library(centipede::centipede ALIAS core)
 target_compile_features(core PUBLIC cxx_std_26)
 target_compile_options(core PRIVATE ${common_compile_flags})
 set_target_properties(core PROPERTIES OUTPUT_NAME centipede)
+target_compile_definitions(core PUBLIC KJ_STD_COMPAT)
 
 target_sources(
     core
@@ -18,7 +19,7 @@ target_sources(
     PRIVATE
         FILE_SET privateHeaders
             TYPE HEADERS
-            BASE_DIRS ${CMAKE_BINARY_DIR}/source
+            BASE_DIRS ${CMAKE_BINARY_DIR}/source ${CMAKE_SOURCE_DIR}/source
 )
 
 target_link_libraries(core PUBLIC Eigen3::Eigen)
@@ -30,9 +31,9 @@ if(libassert_FOUND)
     target_compile_definitions(core PUBLIC HAS_LIBASSERT LIBASSERT_LOWERCASE)
 endif()
 
-add_subdirectory(core)
 add_subdirectory(util)
 add_subdirectory(data)
+add_subdirectory(core)
 add_subdirectory(writer)
 add_subdirectory(reader)
 

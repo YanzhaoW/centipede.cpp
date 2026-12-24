@@ -4,6 +4,7 @@
 #include "centipede/data/ValueError.hpp"
 #include "centipede/util/error_code.hpp"
 #include "shared.hpp"
+#include "utils.hpp"
 #include <cstddef>
 #include <expected>
 #include <gmock/gmock.h>

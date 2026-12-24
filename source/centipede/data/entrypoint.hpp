@@ -1,6 +1,7 @@
 #pragma once
 
 #include "centipede/data/ValueError.hpp"
+#include "centipede/data/arena_allocator.hpp"
 #include "centipede/data/entrypoint_base.hpp"
 #include "centipede/util/formatter_helper.hpp"
 #include <algorithm>
@@ -11,8 +12,11 @@
 #include <cstdint>
 #include <format>
 #include <iterator>
+#include <memory>
 #include <ranges>
+#include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -25,13 +29,17 @@ namespace centipede
      * or #add_local and #add_global methods. It's highly recommended to reserve the memory first for the underlying
      * data to avoid the memory reallocation.
      */
-    template <std::size_t NLocals = internal::DYNAMIC_SIZE, std::size_t NGlobals = internal::DYNAMIC_SIZE>
+    template <std::size_t NLocals = internal::DYNAMIC_SIZE,
+              std::size_t NGlobals = internal::DYNAMIC_SIZE,
+              template <class> typename Allocator = std::allocator>
     class EntryPoint : public internal::EntryPointBase
     {
       public:
-        using LocalDerivs = std::vector<ValueError<data_type>>; //!< Data type of local deriv array.
+        using LocalDerivs =
+            std::vector<ValueError<data_type>, Allocator<ValueError<data_type>>>; //!< Data type of local deriv array.
         using GlobalDerivs =
-            std::vector<std::pair<uint32_t, ValueError<data_type>>>; //!< Data type of global deriv array.
+            std::vector<std::pair<uint32_t, ValueError<data_type>>,
+                        Allocator<std::pair<uint32_t, ValueError<data_type>>>>; //!< Data type of global deriv array.
 
         /**
          * @brief Default constructor.
@@ -40,6 +48,12 @@ namespace centipede
          *
          */
         EntryPoint() = default;
+
+        explicit EntryPoint(internal::MemorySegments& arena)
+            : locals_{ typename LocalDerivs::allocator_type{ arena } }
+            , globals_{ typename GlobalDerivs::allocator_type{ arena } }
+        {
+        }
 
         template <std::size_t NLs, std::size_t NGs>
         explicit EntryPoint(const EntryPoint<NLs, NGs>& entrypoint)
@@ -116,14 +130,15 @@ namespace centipede
          */
         template <std::ranges::input_range View>
             requires EntryPointGlobalIdxPair<std::ranges::range_value_t<View>, data_type>
-        constexpr auto set_globals(View view) -> auto&&
+        constexpr auto set_globals(View&& view) -> auto&&
         {
             globals_.clear();
-            std::ranges::copy(
-                view | std::views::transform(
-                           [](const auto& idx_ele) -> auto
-                           { return std::pair{ idx_ele.first, ValueError<data_type>{ idx_ele.second } }; }),
-                std::back_inserter(globals_));
+            globals_.reserve(static_cast<std::size_t>(std::ranges::distance(view)));
+            std::ranges::copy(std::forward<View>(view) |
+                                  std::views::transform(
+                                      [](const auto& idx_ele) -> auto
+                                      { return std::pair{ idx_ele.first, ValueError<data_type>{ idx_ele.second } }; }),
+                              std::back_inserter(globals_));
             return *this;
         }
 
@@ -139,11 +154,13 @@ namespace centipede
          */
         template <typename View>
             requires internal::ValueErrorConvertible<std::ranges::range_value_t<View>, data_type>
-        constexpr auto set_locals(View view) -> auto&&
+        constexpr auto set_locals(View&& view) -> auto&&
         {
             locals_.clear();
+            locals_.reserve(static_cast<std::size_t>(std::ranges::distance(view)));
             std::ranges::copy(
-                view | std::views::transform([](const auto& ele) -> auto { return ValueError<data_type>{ ele }; }),
+                std::forward<View>(view) |
+                    std::views::transform([](const auto& ele) -> auto { return ValueError<data_type>{ ele }; }),
                 std::back_inserter(locals_));
             return *this;
         }
@@ -173,10 +190,21 @@ namespace centipede
             return *this;
         }
 
+        template <std::size_t n_locals, std::size_t n_globals, template <class> typename allocator>
+        constexpr auto operator=(const EntryPoint<n_locals, n_globals, allocator>& other) -> auto&
+        {
+            set_measurement(other.get_measurement());
+            reserve_locals(other.get_locals().size());
+            reserve_globals(other.get_globals().size());
+            set_globals(other.get_globals());
+            set_locals(other.get_locals());
+            return *this;
+        }
+
         /**
          * @brief Default spaceship comparison.
          */
-        constexpr auto operator<=>(const EntryPoint<NLocals, NGlobals>& other) const = default;
+        constexpr auto operator<=>(const EntryPoint<NLocals, NGlobals, Allocator>& other) const = default;
 
       private:
         friend EntryPointBase;
@@ -187,6 +215,7 @@ namespace centipede
         constexpr void set_locals_imp(DataTypes... locals)
         {
             locals_.clear();
+            locals_.reserve(sizeof...(locals));
             (locals_.push_back(ValueError<data_type>(locals)), ...);
         }
 
@@ -194,6 +223,7 @@ namespace centipede
         constexpr void set_globals_imp(DataTypes... globals)
         {
             globals_.clear();
+            globals_.reserve(sizeof...(globals));
             (globals_.emplace_back(static_cast<uint32_t>(globals.first), ValueError<data_type>(globals.second)), ...);
         }
 
@@ -203,6 +233,11 @@ namespace centipede
             globals_.clear();
         }
     };
+
+    using ClusterEntryPoint = EntryPoint<internal::DYNAMIC_SIZE, internal::DYNAMIC_SIZE, internal::ArenaAllocator>;
+
+    template <typename T>
+    using Void = std::void_t<T>;
 
     /**
      * @brief Structure of a entrypoint with static sizes.
@@ -216,7 +251,7 @@ namespace centipede
      */
     template <std::size_t NLocals, std::size_t NGlobals>
         requires(NLocals < internal::DYNAMIC_SIZE and NGlobals < internal::DYNAMIC_SIZE)
-    class EntryPoint<NLocals, NGlobals> : public internal::EntryPointBase
+    class EntryPoint<NLocals, NGlobals, Void> : public internal::EntryPointBase
     {
       public:
         using LocalDerivs = std::array<ValueError<data_type>, NLocals>; //!< Data type of local deriv array.
@@ -261,7 +296,7 @@ namespace centipede
         /**
          * @brief Default spaceship comparison.
          */
-        constexpr auto operator<=>(const EntryPoint<NLocals, NGlobals>& other) const = default;
+        constexpr auto operator<=>(const EntryPoint<NLocals, NGlobals, Void>& other) const = default;
 
         /**
          * @name Setters
@@ -373,4 +408,23 @@ struct std::formatter<centipede::EntryPoint<NLocals, NGlobals>>
 
   private:
     std::formatter<centipede::ValueError<data_type>> value_error_parse_option;
+};
+
+/**
+ * @brief Formatter for a vector of EntryPoint
+ */
+template <std::size_t NLocals, std::size_t NGlobals>
+// NOLINTNEXTLINE (bugprone-std-namespace-modification)
+struct std::formatter<std::vector<centipede::EntryPoint<NLocals, NGlobals>>>
+{
+    constexpr auto parse(std::format_parse_context& ctx) { return ctx.begin(); }
+
+    auto format(const std::vector<centipede::EntryPoint<NLocals, NGlobals>>& entries, std::format_context& ctx) const
+    {
+        return std::format_to(
+            ctx.out(),
+            "[{:s}]",
+            entries | std::views::transform([](const auto& point) -> std::string { return std::format("{}", point); }) |
+                std::views::join_with(std::string{ ", " }));
+    }
 };
