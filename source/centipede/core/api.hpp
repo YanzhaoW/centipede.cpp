@@ -2,7 +2,7 @@
 
 #include "centipede/core/config.hpp"
 #include "centipede/core/engines/master_engine.hpp"
-#include "centipede/core/engines/result.hpp"
+#include "centipede/core/result.hpp"
 #include "centipede/data/entrypoint.hpp"
 #include "centipede/util/common_traits.hpp"
 #include "centipede/util/error_code.hpp"

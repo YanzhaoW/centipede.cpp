@@ -2,7 +2,7 @@
 
 #include "centipede/core/engines/base_engine.hpp"
 #include "centipede/core/engines/par_id_map.hpp"
-#include "centipede/core/engines/result.hpp"
+#include "centipede/core/result.hpp"
 #include "centipede/data/ValueError.hpp"
 #include "centipede/data/entry.hpp"
 #include "centipede/util/common_definitions.hpp"
