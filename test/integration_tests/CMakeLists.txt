@@ -1,40 +1,31 @@
-#===================================writer===================================
+#===================================io===============================
 
-add_executable(integration_test_writer test_writer.cpp)
+add_executable(integration_test_io test_io.cpp)
 
-target_link_libraries(integration_test_writer PRIVATE centipede::centipede)
-
-target_compile_options(integration_test_writer PRIVATE ${COMPILE_OPTIONS})
-
-add_test(NAME integration_test_writer_data_gen COMMAND integration_test_writer)
-set_tests_properties(integration_test_writer_data_gen PROPERTIES TIMEOUT 10)
+target_link_libraries(integration_test_io PRIVATE test_util)
 
 add_test(
-    NAME integration_test_writer_res
+    NAME integration_test_io_proto
+    COMMAND integration_test_io --io-format "proto" --filename "test.proto"
+)
+
+add_test(
+    NAME integration_test_io_binary
+    COMMAND integration_test_io --io-format "binary" --filename "test.bin"
+)
+
+add_test(
+    NAME integration_test_io_binary_compat
     COMMAND
         bash -c
-        "wget \"https://raw.githubusercontent.com/YanzhaoW/Millepede-II/refs/heads/cmake/tools/readMilleBinary.py\" \&\& python3 readMilleBinary.py --quiet \"output.bin\""
+        "wget \"https://raw.githubusercontent.com/YanzhaoW/Millepede-II/refs/heads/cmake/tools/readMilleBinary.py\" \&\& python3 readMilleBinary.py --quiet \"test.bin\""
 )
 
 set_tests_properties(
-    integration_test_writer_res
-    PROPERTIES DEPENDS integration_test_writer_data_gen
+    integration_test_io_binary_compat
+    PROPERTIES DEPENDS integration_test_io_binary
 )
 
-#===================================reader===============================
-
-add_executable(integration_test_reader test_reader.cpp)
-
-add_test(NAME integration_test_reader_data_read COMMAND integration_test_reader)
-
-target_link_libraries(integration_test_reader PRIVATE centipede::centipede)
-
-target_compile_options(integration_test_reader PRIVATE ${COMPILE_OPTIONS})
-
-set_tests_properties(
-    integration_test_reader_data_read
-    PROPERTIES DEPENDS integration_test_writer_data_gen
-)
 #===================================eigen core===============================
 
 if(mps_FOUND)

@@ -1,0 +1,17 @@
+name: Check versions and configs
+description: 'Check versions and configs'
+
+runs:
+  using: composite
+  steps:
+    - name: check versions and configs
+      continue-on-error: true
+      run: |
+        gcc --version
+        clang --version
+        cmake --version
+        conan --version
+        conan config home
+        conan profile show || true
+        cat "$(conan config home)/settings.yml"
+      shell: bash

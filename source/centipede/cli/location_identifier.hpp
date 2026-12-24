@@ -39,7 +39,7 @@ namespace centipede::cli
 #elifdef __linux__
         while (true)
         {
-            auto size = readlink("/proc/self/exe", exe_str.data(), exe_str.size());
+            const auto size = readlink("/proc/self/exe", exe_str.data(), exe_str.size());
             if (size == -1)
             {
                 return make_error("Failed to retrieve the location of the current executable!");

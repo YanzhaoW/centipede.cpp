@@ -2,7 +2,7 @@
 
 #include "centipede/core/config.hpp"
 #include "centipede/core/engines/master_engine.hpp"
-#include "centipede/core/engines/result.hpp"
+#include "centipede/core/result.hpp"
 #include "centipede/data/entrypoint.hpp"
 #include "centipede/util/common_traits.hpp"
 #include "centipede/util/error_code.hpp"
@@ -182,7 +182,7 @@ namespace centipede
     template <typename DataType, Opt opt>
     auto create(const Config<DataType>& config) -> ResultError<API<DataType, opt>>
     {
-        auto is_ok = API<DataType, opt>::check_config(config);
+        const auto is_ok = API<DataType, opt>::check_config(config);
         if (not is_ok)
         {
             return make_error(is_ok);

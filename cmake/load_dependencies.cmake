@@ -1,6 +1,7 @@
 # public dependencies:
 find_package(Eigen3 REQUIRED CONFIG)
 find_package(magic_enum REQUIRED CONFIG)
+find_package(CapnProto REQUIRED)
 
 if(NOT ENABLE_LIB_BUILD)
     # private dependencies:
@@ -9,8 +10,6 @@ if(NOT ENABLE_LIB_BUILD)
     find_package(glaze REQUIRED)
     find_package(sol2 REQUIRED)
 endif()
-
-find_package(CapnProto REQUIRED)
 
 if(BUILD_TESTING)
     find_package(GTest CONFIG REQUIRED)

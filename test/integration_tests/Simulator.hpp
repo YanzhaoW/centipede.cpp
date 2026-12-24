@@ -7,7 +7,7 @@
 #include "centipede/util/errors.hpp"
 #include "centipede/util/return_types.hpp"
 #include "centipede/writer/binary.hpp"
-#include "centipede/writer/capnproto.hpp"
+#include "centipede/writer/proto.hpp"
 #include <algorithm>
 #include <concepts>
 #include <cstddef>
@@ -44,7 +44,7 @@ namespace centipede::test
         std::vector<Pars> others;
     };
 
-    using OutputTypes = std::variant<std::monostate, writer::Binary, writer::Capnproto>;
+    using OutputTypes = std::variant<std::monostate, writer::Binary, writer::Proto>;
 
     class Simulator
     {
@@ -66,8 +66,8 @@ namespace centipede::test
                 using enum common::IO;
                 case proto:
                 {
-                    binary_writer_.emplace<writer::Capnproto>(
-                        writer::Capnproto::Config{ .out_filename = std::string{ config.output_data_filename } });
+                    binary_writer_.emplace<writer::Proto>(
+                        writer::Proto::Config{ .out_filename = std::string{ config.output_data_filename } });
                     break;
                 }
                 case binary:

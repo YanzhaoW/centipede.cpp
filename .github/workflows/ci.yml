@@ -51,6 +51,9 @@ jobs:
             ${{ env.PARENT_DIR }}/.conan2
           key: debug-${{ matrix.compiler }}
 
+      - name: check version
+        uses: './.github/actions/check_versions'
+
       # Be very careful about CTEST_BUILD_NAME. It shouldn't contain additional double quotations
       - name: build-test-submit
         run: |

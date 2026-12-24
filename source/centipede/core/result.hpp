@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace centipede::core::engine
+namespace centipede
 {
     /**
      * @brief Data structure for results.
@@ -24,15 +24,6 @@ namespace centipede::core::engine
         std::unordered_map<std::size_t, DataType> parameters; //!< Resulting parameter values.
     };
 
-} // namespace centipede::core::engine
-
-namespace centipede
-{
-    /**
-     * @brief Type alias for better user interface.
-     */
-    template <typename DataType>
-    using Result = core::engine::Result<DataType>;
 } // namespace centipede
 
 /**

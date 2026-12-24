@@ -2,6 +2,7 @@
 #include "centipede/data/ValueError.hpp"
 #include "centipede/reader/binary.hpp"
 #include "centipede/util/errors.hpp"
+#include "unit_tests/shared.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <filesystem>
@@ -411,11 +412,11 @@ namespace centipede::test
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
         auto init_err = reader.init();
-        EXPECT_TRUE(init_err);
+        EXPECT_TRUE_RES(init_err);
         auto read_err = reader.read_one_entry();
-        EXPECT_TRUE(read_err);
+        EXPECT_TRUE_RES(read_err);
         read_err = reader.read_one_entry();
-        EXPECT_TRUE(read_err);
+        EXPECT_TRUE_RES(read_err);
         EXPECT_TRUE(reader.is_end_of_file());
         EXPECT_EQ(read_err.value(), 0U);
     }
@@ -442,7 +443,7 @@ namespace centipede::test
 
     TEST(reader, entry_value_check)
     {
-        const auto filename = "test_entry.bin";
+        const auto* const filename = "test_entry.bin";
         auto writer = writer::Binary{ { .out_filename = filename } };
         auto reader = reader::Binary{ { .in_filename = filename } };
 
