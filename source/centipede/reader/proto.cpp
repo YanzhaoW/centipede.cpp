@@ -28,7 +28,7 @@ namespace centipede::reader
 
     auto Proto::init_imp() -> VoidError
     {
-        message_reader_ = std::make_unique<internal::ProtoMessageReader>(get_native_file_handle());
+        message_reader_ = std::make_unique<internal::ProtoMessageReader>(get_file_handle().native_handle());
         return {};
     }
 

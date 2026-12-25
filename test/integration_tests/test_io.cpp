@@ -155,8 +155,7 @@ auto main(int argc, char** argv) -> int
     auto [writer, reader] = get_writer_reader(io_type, filename);
 
     auto time_point = std::chrono::steady_clock::now();
-    if (writer.visit([&write_entries](auto& writer) -> auto { return write_data(writer, write_entries); }) ==
-        EXIT_FAILURE)
+    if (writer.visit([&write_entries](auto& obj) -> auto { return write_data(obj, write_entries); }) == EXIT_FAILURE)
     {
         return EXIT_FAILURE;
     }
@@ -167,7 +166,7 @@ auto main(int argc, char** argv) -> int
     auto read_entries = Entries{};
 
     time_point = std::chrono::steady_clock::now();
-    if (reader.visit([&read_entries](auto& reader) -> auto { return read_data(reader, read_entries); }) == EXIT_FAILURE)
+    if (reader.visit([&read_entries](auto& obj) -> auto { return read_data(obj, read_entries); }) == EXIT_FAILURE)
     {
         return EXIT_FAILURE;
     }

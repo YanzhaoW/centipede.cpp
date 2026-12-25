@@ -1,15 +1,11 @@
 #pragma once
 
 #include "centipede/data/entrypoint.hpp"
+#include "centipede/reader/base.hpp"
 #include "centipede/util/common_definitions.hpp"
-#include "centipede/util/error_code.hpp"
-#include "centipede/util/errors.hpp"
 #include "centipede/util/return_types.hpp"
 #include <cstddef>
 #include <cstdint>
-#include <expected>
-#include <fstream>
-#include <iterator>
 #include <span>
 #include <string>
 #include <utility>
@@ -70,7 +66,7 @@ namespace centipede::reader
      * std::println("N Entries: {}", reader.get_n_entries());
      * ```
      */
-    class Binary
+    class Binary : public Base
     {
       public:
         /**
@@ -94,11 +90,6 @@ namespace centipede::reader
         using BufferType = std::vector<EntryPoint<>>;                               //!< Type of #entry_buffer_
 
         /**
-         * @brief Default constructor
-         */
-        Binary() = default;
-
-        /**
          * @brief Constructor takes an argument for  the configuration.
          *
          * The config argument will be moved (`std::move`) to its member variable `config_`
@@ -106,7 +97,8 @@ namespace centipede::reader
          * @see Config
          */
         constexpr explicit Binary(Config config)
-            : config_{ std::move(config) }
+            : Base{ config.in_filename }
+            , config_{ std::move(config) }
         {
         }
 
@@ -120,14 +112,7 @@ namespace centipede::reader
          * Config::in_filename.
          * @see Config
          */
-        [[nodiscard]] auto init() -> VoidError;
-
-        /**
-         * @brief Manually close the input file handle.
-         *
-         * This function will be called automatically when the destructor is called.
-         */
-        void close() { input_file_.close(); }
+        [[nodiscard]] auto init_imp() -> VoidError;
 
         /**
          * @brief Reads one entry from file into the internal buffers.
@@ -163,36 +148,14 @@ namespace centipede::reader
         [[nodiscard]] constexpr auto get_config() const -> const Config& { return config_; }
 
         /**
-         * @brief Getter of n_entries_
-         *
-         * @return Total number of entries read by the current instance
-         */
-        [[nodiscard]] constexpr auto get_n_entries() const -> std::size_t { return n_entries_; }
-
-        /**
          * @brief Checks if last read operation reached end of file.
          * @return Returns true if end of file is reached.
          */
-        [[nodiscard]] auto is_end_of_file() const -> bool { return end_of_file_; }
-
-        /**
-         * @brief Returns the current reader status.
-         *
-         * The status is updated during iteration and after manual read operations.
-         *
-         * @return
-         * - ErrorCode::invalid while iteration/reading is in progress.
-         * - ErrorCode::success if iteration finished successfully.
-         * - Any other ErrorCode if a read or parsing error occurred.
-         */
-        [[nodiscard]] auto get_status() const -> ErrorCode { return status_; }
-
-        /**
-         * @brief Returns true if the last read was successful.
-         *
-         * Note that this while return false on read error as well as incomplete read operation.
-         */
-        [[nodiscard]] auto is_ok() const -> bool { return get_status() == Error::success; }
+        [[nodiscard]] auto is_end_of_file() -> bool
+        {
+            auto& input_file = get_file_handle();
+            return input_file.peek() == std::char_traits<char>::eof();
+        }
 
         /**
          * @brief Getter of raw_entry_buffer
@@ -201,136 +164,11 @@ namespace centipede::reader
 
         using EntrySpan = std::span<const BufferType::value_type>;
 
-        /**
-         * @brief Sentinel type marking the end of a Binary reader range.
-         *
-         * The sentinel does not store state itself. End detection is handled by
-         * Binary::Iterator, which stops once EOF or an empty read is reached.
-         */
-        class Sentinel
-        {
-        };
-
-        /**
-         * @brief Input iterator for entry-wise reading of a binary file.
-         *
-         * The iterator reads entries from the associated Binary reader. On
-         * construction, the first entry is read. Each increment reads the next entry.
-         *
-         * Dereferencing returns an EntrySpan referencing the current entry stored in
-         * the reader's internal buffer.
-         *
-         * Iteration stops automatically once end-of-file is reached or a read error
-         * occurs. The final reader state can be queried afterwards via
-         * @ref centipede::reader::Binary::get_status "get_status()".
-         *
-         * The returned span is valid only until the iterator is incremented, because
-         * incrementing reads the next entry and resets/reuses the internal buffers.
-         */
-        class Iterator
-        {
-          public:
-            /**
-             * @brief Constructs an iterator for the given Binary reader.
-             *
-             * Construction performs the first read operation.
-             *
-             * @param reader_ptr Pointer to the associated Binary reader instance.
-             */
-            explicit Iterator(Binary* reader_ptr)
-                : reader_{ reader_ptr }
-            {
-                reader_->status_ = Error::invalid;
-                ++(*this);
-            }
-
-            using iterator_category = std::input_iterator_tag; //!< Iterator category type.
-            using difference_type = std::ptrdiff_t;            //!< Difference type.
-            using value_type = EntrySpan;                      //!< Dereferenced value type.
-            using reference = const EntrySpan&;                //!< Dereference reference type.
-
-            /**
-             * @brief Dereferences the iterator.
-             *
-             * @return Returns the current EntrySpan.
-             */
-            auto operator*() const -> const EntrySpan& { return current_; }
-
-            /**
-             * @brief Advances the iterator to the next entry.
-             *
-             * Reads the next entry from the underlying Binary reader and updates the
-             * internal state accordingly.
-             *
-             * @return Reference to the incremented iterator.
-             */
-            auto operator++() -> Iterator&
-            {
-                auto result = reader_->read_one_entry();
-
-                if (not result.has_value())
-                {
-                    reader_->status_ = result.error();
-                    return *this;
-                }
-
-                if (reader_->is_end_of_file() or result.value() == 0U)
-                {
-                    reader_->status_ = Error::success;
-                    return *this;
-                }
-
-                current_ = reader_->get_current_entry();
-                reader_->status_ = Error::invalid;
-                return *this;
-            }
-            /**
-             * @brief Post-increment operator.
-             *
-             * @return Copy of the iterator before incrementing.
-             */
-            auto operator++(int) -> Iterator
-            {
-                auto tmp = *this;
-                ++(*this);
-                return tmp;
-            }
-
-            /**
-             * @brief Compares iterator against the end sentinel.
-             *
-             * @return Returns true while iteration is not finished.
-             */
-            auto operator!=(const Sentinel& /*unused*/) const -> bool { return reader_->status_ == Error::invalid; }
-
-          private:
-            Binary* reader_{};  //!< Associated Binary reader instance.
-            EntrySpan current_; //!< Current iterator value.
-        };
-
-        /**
-         * @brief Returns an iterator positioned at the first readable entry.
-         *
-         * @return Iterator initialized with the first entry read from file.
-         */
-        auto begin() -> Iterator { return Iterator{ this }; }
-
-        /**
-         * @brief Returns the end sentinel of the Binary reader range.
-         *
-         * @return Sentinel representing the end of the range.
-         */
-        static auto end() -> Sentinel { return Sentinel{}; }
-
       private:
         BufferType entry_buffer_;        //!< A vector containing all entrypoints of the current entry.
         RawBufferType raw_entry_buffer_; //!< A buffer to store raw data coming from file stream.
         Config config_;                  //!< Member variable for the configuration.
-        std::ifstream input_file_;       //!< Input file handle.
         std::size_t size_{};             //!< Number of Entrypoints in the current entry
-        std::size_t n_entries_{};        //!< Total number of entries read by this instance
-        bool end_of_file_{ false };      //!< Indicates if end of file is reached. Gets updated on read.
-        ErrorCode status_{ Error::invalid };
 
         void reset();
         auto read_entry_to_buffer(uint32_t read_size) -> ResultError<std::size_t>;

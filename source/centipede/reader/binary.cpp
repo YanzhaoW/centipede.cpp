@@ -191,7 +191,7 @@ namespace centipede::reader
         }
     } // namespace
 
-    auto Binary::init() -> VoidError
+    auto Binary::init_imp() -> VoidError
     {
         if (config_.in_filename.empty())
         {
@@ -200,14 +200,6 @@ namespace centipede::reader
         entry_buffer_.resize(config_.max_bufferpoint_size);
         raw_entry_buffer_.first.reserve(config_.max_bufferpoint_size);
         raw_entry_buffer_.second.reserve(config_.max_bufferpoint_size);
-        input_file_.open(config_.in_filename, std::ios::binary | std::ios::in);
-        if (!input_file_.is_open())
-        {
-            return make_error(
-                std::format("Binary reader: Failed to open the file with filename {:?}.", config_.in_filename));
-        }
-        n_entries_ = 0Z;
-        end_of_file_ = false;
         return {};
     }
 
@@ -219,13 +211,9 @@ namespace centipede::reader
         }
         reset();
         auto read_size = uint32_t{};
-        if (auto result = read_from_file(input_file_, read_size); !result)
+        auto& input_file = get_file_handle();
+        if (auto result = read_from_file(input_file, read_size); !result)
         {
-            if (input_file_.eof() and input_file_.gcount() == 0)
-            {
-                end_of_file_ = true;
-                return 0U;
-            }
             return result;
         }
         if (const auto result = read_entry_to_buffer(read_size); !result)
@@ -241,7 +229,6 @@ namespace centipede::reader
         {
             return size;
         }
-        ++n_entries_;
         size_ = size.value();
         return size.value();
     }
@@ -261,14 +248,10 @@ namespace centipede::reader
     {
         raw_entry_buffer_.first.resize(read_size / 2U);
         raw_entry_buffer_.second.resize(read_size / 2U);
-        if (const auto result = read_from_file(input_file_, raw_entry_buffer_.second); !result)
-        {
-            return result;
-        }
-        if (const auto result = read_from_file(input_file_, raw_entry_buffer_.first); !result)
-        {
-            return result;
-        }
-        return {};
+        auto& input_file = get_file_handle();
+
+        return read_from_file(input_file, raw_entry_buffer_.second)
+            .and_then([this](auto) -> ResultError<std::size_t>
+                      { return read_from_file(get_file_handle(), raw_entry_buffer_.first); });
     }
 } // namespace centipede::reader

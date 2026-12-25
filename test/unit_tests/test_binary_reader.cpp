@@ -32,24 +32,24 @@ namespace centipede::test
         auto file_name = std::string{ "binary_reader_init.bin" };
         auto file = std::ofstream{ file_name, std::ios::out | std::ios::binary | std::ios::trunc };
         auto reader = Binary{ { .in_filename = file_name } };
-        auto is_ok = reader.init();
+        auto is_ok = reader.init_imp();
         EXPECT_TRUE(is_ok);
     }
 
     TEST(reader, init_empty_file_name_error)
     {
         auto reader = Binary{ { .in_filename = "" } };
-        auto is_ok = reader.init();
+        auto is_ok = reader.init_imp();
         EXPECT_FALSE(is_ok);
         reader = Binary{ { .in_filename = "nonexistent.bin" } };
-        is_ok = reader.init();
+        is_ok = reader.init_imp();
         EXPECT_FALSE(is_ok);
     }
 
     TEST(reader, init_nonexisting_file_error)
     {
         auto reader = Binary{ { .in_filename = "nonexistent.bin" } };
-        auto is_ok = reader.init();
+        auto is_ok = reader.init_imp();
         EXPECT_FALSE(is_ok);
     }
 
@@ -76,7 +76,7 @@ namespace centipede::test
         // NOLINTEND (cppcoreguidelines-pro-type-reinterpret-cast)
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto is_init_ok = reader.init();
+        auto is_init_ok = reader.init_imp();
         EXPECT_TRUE(is_init_ok);
         auto is_read_ok = reader.read_one_entry();
         EXPECT_FALSE(is_read_ok);
@@ -93,7 +93,7 @@ namespace centipede::test
         // NOLINTEND (cppcoreguidelines-pro-type-reinterpret-cast)
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         auto read_err = reader.read_one_entry();
         EXPECT_FALSE(read_err);
@@ -150,7 +150,7 @@ namespace centipede::test
         write_to_file(file, output_buffer);
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         for (const auto& entry : reader)
         {
@@ -193,7 +193,7 @@ namespace centipede::test
         write_to_file(file, output_buffer);
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         auto read_err = reader.read_one_entry();
         EXPECT_TRUE(read_err);
@@ -222,7 +222,7 @@ namespace centipede::test
         write_to_file(file, output_buffer);
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         for ([[maybe_unused]] const auto& entry : reader)
         {
@@ -244,7 +244,7 @@ namespace centipede::test
         write_to_file(file, output_buffer);
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         for ([[maybe_unused]] const auto& entry : reader)
         {
@@ -268,7 +268,7 @@ namespace centipede::test
         write_to_file(file, output_buffer);
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         for ([[maybe_unused]] const auto& entry : reader)
         {
@@ -294,7 +294,7 @@ namespace centipede::test
         write_to_file(file, output_buffer);
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         for ([[maybe_unused]] const auto& entry : reader)
         {
@@ -314,7 +314,7 @@ namespace centipede::test
         write_to_file(file, output_buffer);
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         for ([[maybe_unused]] const auto& entry : reader)
         {
@@ -336,7 +336,7 @@ namespace centipede::test
         write_to_file(file, output_buffer);
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         for ([[maybe_unused]] const auto& entry : reader)
         {
@@ -373,7 +373,7 @@ namespace centipede::test
         write_to_file(file, output_buffer);
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         for ([[maybe_unused]] const auto& entry : reader)
         {
@@ -394,7 +394,7 @@ namespace centipede::test
         write_to_file(file, output_buffer);
         file.close();
         auto reader = Binary{ { .in_filename = file_name, .max_bufferpoint_size = 1U } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         auto read_err = reader.read_one_entry();
         EXPECT_TRUE(read_err);
@@ -410,7 +410,7 @@ namespace centipede::test
         write_to_file(file, output_buffer);
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         EXPECT_TRUE(init_err);
         auto read_err = reader.read_one_entry();
         EXPECT_TRUE(read_err);
@@ -429,7 +429,7 @@ namespace centipede::test
         file.write(&invalid_header, 1);
         file.close();
         auto reader = Binary{ { .in_filename = file_name } };
-        auto init_err = reader.init();
+        auto init_err = reader.init_imp();
         ASSERT_TRUE(init_err);
         for ([[maybe_unused]] const auto& entry : reader)
         {
@@ -460,7 +460,7 @@ namespace centipede::test
         ASSERT_TRUE(is_write_ok);
         writer.close();
 
-        auto is_reader_init_ok = reader.init();
+        auto is_reader_init_ok = reader.init_imp();
         auto size_res = reader.read_one_entry();
         ASSERT_TRUE(size_res);
 

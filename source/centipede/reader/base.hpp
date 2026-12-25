@@ -40,6 +40,12 @@ namespace centipede::reader
 
         using EntrySpan = std::span<const BufferType::value_type>;
 
+        /**
+         * @brief Sentinel type marking the end of a Binary reader range.
+         *
+         * The sentinel does not store state itself. End detection is handled by
+         * Binary::Iterator, which stops once EOF or an empty read is reached.
+         */
         class Sentinel
         {
         };
@@ -154,29 +160,65 @@ namespace centipede::reader
             return self.init_imp();
         }
 
+        /**
+         * @brief Returns an iterator positioned at the first readable entry.
+         *
+         * @return Iterator initialized with the first entry read from file.
+         */
         auto begin(this auto&& self) -> auto { return Iterator<std::remove_cvref_t<decltype(self)>>{ &self }; }
 
+        /**
+         * @brief Returns the end sentinel of the Binary reader range.
+         *
+         * @return Sentinel representing the end of the range.
+         */
         auto end(this auto&& /*unused*/) -> Sentinel { return Sentinel{}; }
 
+        /**
+         * @brief Returns true if the last read was successful.
+         *
+         * Note that this while return false on read error as well as incomplete read operation.
+         */
         [[nodiscard]] auto is_ok() const -> bool { return get_status() == Error::success; }
 
+        /**
+         * @brief Getter of n_entries_
+         *
+         * @return Total number of entries read by the current instance
+         */
         [[nodiscard]] constexpr auto get_n_entries() const -> std::size_t { return n_entries_; }
 
+        /**
+         * @brief Returns the current reader status.
+         *
+         * The status is updated during iteration and after manual read operations.
+         *
+         * @return
+         * - ErrorCode::invalid while iteration/reading is in progress.
+         * - ErrorCode::success if iteration finished successfully.
+         * - Any other ErrorCode if a read or parsing error occurred.
+         */
         [[nodiscard]] auto get_status() const -> ErrorCode { return status_; }
 
-        [[nodiscard]] auto get_native_file_handle() const -> auto { return input_file_.native_handle(); }
-
+        /**
+         * @brief Manually close the input file handle.
+         *
+         * This function will be called automatically when the destructor is called.
+         */
         void close() { input_file_.close(); }
-
-        void increment_entry_counter() { ++n_entries_; }
 
       protected:
         void set_status(const ErrorCode& status) { status_ = status; }
+
+        [[nodiscard]] auto get_file_handle() -> auto& { return input_file_; }
+
 
         explicit Base(std::string in_filename)
             : in_filename_{ std::move(in_filename) }
         {
         }
+
+        void increment_entry_counter() { ++n_entries_; }
 
       private:
         ErrorCode status_;
