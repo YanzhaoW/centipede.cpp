@@ -7,6 +7,7 @@
 #include "centipede/writer/proto.hpp"
 #include "utils.hpp"
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cxxopts.hpp>
@@ -153,21 +154,25 @@ auto main(int argc, char** argv) -> int
 
     auto [writer, reader] = get_writer_reader(io_type, filename);
 
+    auto time_point = std::chrono::steady_clock::now();
     if (writer.visit([&write_entries](auto& writer) -> auto { return write_data(writer, write_entries); }) ==
         EXIT_FAILURE)
     {
         return EXIT_FAILURE;
     }
-    std::println("Writer successful");
+    std::println("Writer successful. Running time: {}",
+                 std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - time_point));
     std::cout << std::flush;
 
     auto read_entries = Entries{};
 
+    time_point = std::chrono::steady_clock::now();
     if (reader.visit([&read_entries](auto& reader) -> auto { return read_data(reader, read_entries); }) == EXIT_FAILURE)
     {
         return EXIT_FAILURE;
     }
-    std::println("Reader successful");
+    std::println("Reader successful. Running time: {}",
+                 std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - time_point));
     std::cout << std::flush;
 
     if (read_entries.size() != write_entries.size())
@@ -182,13 +187,27 @@ auto main(int argc, char** argv) -> int
             std::views::zip_transform(
                 [](const auto& write, const auto& read, auto index) -> bool
                 {
-                    auto is_equal = write == read;
-                    if (not is_equal)
-                    {
-                        std::println(
-                            "Entry with index {} is not same in \nwrite: {} \nand read: {}", index, write, read);
-                    }
-                    return is_equal;
+                    return std::ranges::all_of(
+                        std::views::zip_transform(
+                            [index](const auto& write_point, const auto& read_point, auto point_index) -> bool
+                            {
+                                auto is_equal = write_point == read_point;
+                                if (not is_equal)
+                                {
+
+                                    std::println("Entrypoint {} in Entry {} contains different \nwrite: {} "
+                                                 "\nand read: {}",
+                                                 index,
+                                                 point_index,
+                                                 write_point,
+                                                 read_point);
+                                }
+                                return is_equal;
+                            },
+                            write,
+                            read,
+                            std::views::iota(0)),
+                        std::identity{});
                 },
                 write_entries,
                 read_entries,

@@ -57,7 +57,7 @@ namespace centipede::reader
             entrypoint.reset();
 
             const auto meas = entrypoint_in.getMeas();
-            entrypoint.set_measurement(ValueError<DataType>{ meas.getValue(), meas.getId() });
+            entrypoint.set_measurement(ValueError<DataType>{ meas.getValue(), meas.getError() });
 
             const auto local_coefficients = entrypoint_in.getLocalDerivs();
             entrypoint.set_locals(

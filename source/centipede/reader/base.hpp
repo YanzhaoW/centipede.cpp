@@ -100,6 +100,11 @@ namespace centipede::reader
              */
             auto operator++() -> Iterator&
             {
+                if (reader_->is_end_of_file())
+                {
+                    reader_->status_ = Error::success;
+                    return *this;
+                }
                 auto result = reader_->read_one_entry();
 
                 if (not result)
@@ -108,15 +113,11 @@ namespace centipede::reader
                     return *this;
                 }
 
-                if (reader_->is_end_of_file() or result.value() == 0U)
-                {
-                    reader_->status_ = Error::success;
-                    return *this;
-                }
-
                 reader_->increment_entry_counter();
                 current_ = reader_->get_current_entry();
+
                 reader_->status_ = Error::invalid;
+
                 return *this;
             }
             /**
