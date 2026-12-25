@@ -4,6 +4,7 @@
 #include <expected>
 #include <format>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace centipede
@@ -139,6 +140,10 @@ namespace centipede
     template <typename T>
     auto make_error(const std::expected<T, ErrorCode>& res, std::string_view msg = "")
     {
+        if (msg.empty())
+        {
+            return make_error(res.error().error(), res.error().message());
+        }
         return make_error(res.error().error(), msg);
     }
 

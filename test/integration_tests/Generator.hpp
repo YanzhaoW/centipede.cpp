@@ -3,7 +3,7 @@
 #include "centipede/util/common_definitions.hpp"
 #include "centipede/util/return_types.hpp"
 #include "centipede/writer/binary.hpp"
-#include "centipede/writer/capnproto.hpp"
+#include "centipede/writer/proto.hpp"
 #include <concepts>
 #include <cstddef>
 #include <format>
@@ -50,7 +50,7 @@ namespace centipede::test
                 {
                     const auto filename = std::format("{}.proto", config.output_data_filename);
                     spdlog::info("Set up proto writer with output file {:?}", filename);
-                    binary_writer_.emplace<writer::Capnproto>(writer::Capnproto::Config{ .out_filename = filename });
+                    binary_writer_.emplace<writer::Proto>(writer::Proto::Config{ .out_filename = filename });
                     break;
                 }
                 case binary:
@@ -160,7 +160,7 @@ namespace centipede::test
       private:
         Config config_;
         Pars pars_;
-        using OutputTypes = std::variant<std::monostate, writer::Binary, writer::Capnproto>;
+        using OutputTypes = std::variant<std::monostate, writer::Binary, writer::Proto>;
         OutputTypes binary_writer_;
 
         template <typename T>

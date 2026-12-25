@@ -14,11 +14,20 @@ set(COMPILE_OPTIONS
 
 include(GoogleTest)
 
-add_executable(unit_test)
+add_library(test_util INTERFACE)
+target_sources(
+    test_util
+    PUBLIC FILE_SET HEADERS BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}
+)
 
+add_executable(unit_test)
 add_subdirectory(unit_tests)
 
-target_sources(unit_test PRIVATE centipede_unit_test.cpp)
+target_sources(
+    unit_test
+    PRIVATE centipede_unit_test.cpp
+    PUBLIC FILE_SET HEADERS BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}
+)
 
 target_compile_options(unit_test PRIVATE ${COMPILE_OPTIONS})
 target_link_libraries(

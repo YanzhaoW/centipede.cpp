@@ -12,6 +12,7 @@
 #include <format>
 #include <iterator>
 #include <ranges>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -373,4 +374,23 @@ struct std::formatter<centipede::EntryPoint<NLocals, NGlobals>>
 
   private:
     std::formatter<centipede::ValueError<data_type>> value_error_parse_option;
+};
+
+/**
+ * @brief Formatter for a vector of EntryPoint
+ */
+template <std::size_t NLocals, std::size_t NGlobals>
+// NOLINTNEXTLINE (bugprone-std-namespace-modification)
+struct std::formatter<std::vector<centipede::EntryPoint<NLocals, NGlobals>>>
+{
+    constexpr auto parse(std::format_parse_context& ctx) { return ctx.begin(); }
+
+    auto format(const std::vector<centipede::EntryPoint<NLocals, NGlobals>>& entries, std::format_context& ctx) const
+    {
+        return std::format_to(
+            ctx.out(),
+            "[{:s}]",
+            entries | std::views::transform([](const auto& point) -> std::string { return std::format("{}", point); }) |
+                std::views::join_with(std::string{ ", " }));
+    }
 };

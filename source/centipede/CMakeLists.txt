@@ -18,7 +18,7 @@ target_sources(
     PRIVATE
         FILE_SET privateHeaders
             TYPE HEADERS
-            BASE_DIRS ${CMAKE_BINARY_DIR}/source
+            BASE_DIRS ${CMAKE_BINARY_DIR}/source ${CMAKE_SOURCE_DIR}/source
 )
 
 target_link_libraries(core PUBLIC Eigen3::Eigen)
@@ -30,9 +30,9 @@ if(libassert_FOUND)
     target_compile_definitions(core PUBLIC HAS_LIBASSERT LIBASSERT_LOWERCASE)
 endif()
 
-add_subdirectory(core)
 add_subdirectory(util)
 add_subdirectory(data)
+add_subdirectory(core)
 add_subdirectory(writer)
 add_subdirectory(reader)
 

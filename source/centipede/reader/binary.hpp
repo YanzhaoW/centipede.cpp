@@ -333,6 +333,6 @@ namespace centipede::reader
         ErrorCode status_{ Error::invalid };
 
         void reset();
-        auto read_entry_to_buffer(uint32_t read_size) -> ResultError<>;
+        auto read_entry_to_buffer(uint32_t read_size) -> ResultError<std::size_t>;
     };
 } // namespace centipede::reader

@@ -50,7 +50,7 @@ class CentipedeRecipe(ConanFile):
         # self.requires("cli11/2.6.0")  # type: ignore
         self.requires("eigen/5.0.1", transitive_headers=True)  # type: ignore
         self.requires("libassert/2.2.1", transitive_headers=True)  # type: ignore
-        self.requires("capnproto/1.5.0", options={"with_openssl": False}, transitive_headers=True)  # type: ignore
+        self.requires("capnproto/1.5.0", options={"with_openssl": False})  # type: ignore
 
         if (
             "CMAKE_ENABLE_LIB_BUILD" in os.environ

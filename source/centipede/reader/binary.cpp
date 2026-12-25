@@ -35,7 +35,10 @@ namespace centipede::reader
             // NOLINTEND (cppcoreguidelines-pro-type-reinterpret-cast)
             if (input_file.gcount() != static_cast<std::streamsize>(read_size))
             {
-                return make_error(Error::reader_file_fail_to_read);
+                return make_error(Error::reader_file_fail_to_read,
+                                  "Size of the data read from file ({}) is not equal to the data size ({})!",
+                                  input_file.gcount(),
+                                  static_cast<std::streamsize>(read_size));
             }
             return read_size;
         }
@@ -51,7 +54,10 @@ namespace centipede::reader
             // NOLINTEND (cppcoreguidelines-pro-type-reinterpret-cast)
             if (input_file.gcount() != static_cast<std::streamsize>(read_size))
             {
-                return make_error(Error::reader_file_fail_to_read);
+                return make_error(Error::reader_file_fail_to_read,
+                                  "Size of the data read from file ({}) is not equal to the vector of data size ({})!",
+                                  input_file.gcount(),
+                                  static_cast<std::streamsize>(read_size));
             }
             return read_size;
         }
@@ -123,7 +129,9 @@ namespace centipede::reader
         {
             if (input.first.at(0) != 0U)
             {
-                return make_error(Error::reader_file_fail_to_read);
+                return make_error(Error::reader_file_fail_to_read,
+                                  "The first element of the index array is not 0! \nIndex array: {}",
+                                  input.first);
             }
             constexpr auto chunk_size{ 4 };
             auto current_n_points = std::size_t{};
@@ -132,7 +140,10 @@ namespace centipede::reader
                                         { return std::get<0>(current) != 0U and std::get<0>(next) != 0U; });
             if (zipped.begin() == zipped.end())
             {
-                return make_error(Error::reader_file_fail_to_read);
+                return make_error(Error::reader_file_fail_to_read,
+                                  "Index and value arrays cannot be zipped!\n Index array: {}, \nValue array:{}",
+                                  input.first,
+                                  input.second);
             }
             // TODO: Use chunk_view after libc++ supports it.
             // NOLINTNEXTLINE (misc-const-correctness)
@@ -174,7 +185,7 @@ namespace centipede::reader
                                            std::identity{});
             if (not is_ok)
             {
-                return make_error(Error::reader_file_fail_to_read);
+                return make_error(Error::reader_file_fail_to_read, "Binary data decoding failed");
             }
             return current_n_points;
         }
@@ -219,7 +230,7 @@ namespace centipede::reader
         }
         if (const auto result = read_entry_to_buffer(read_size); !result)
         {
-            return make_error(result);
+            return result;
         }
         if (read_size > config_.max_bufferpoint_size)
         {
@@ -228,7 +239,7 @@ namespace centipede::reader
         auto size = parse_entry_points(raw_entry_buffer_, entry_buffer_);
         if (not size)
         {
-            return make_error(size);
+            return size;
         }
         ++n_entries_;
         size_ = size.value();
@@ -246,17 +257,17 @@ namespace centipede::reader
         size_ = 0U;
     }
 
-    auto Binary::read_entry_to_buffer(uint32_t read_size) -> ResultError<>
+    auto Binary::read_entry_to_buffer(uint32_t read_size) -> ResultError<std::size_t>
     {
         raw_entry_buffer_.first.resize(read_size / 2U);
         raw_entry_buffer_.second.resize(read_size / 2U);
         if (const auto result = read_from_file(input_file_, raw_entry_buffer_.second); !result)
         {
-            return make_error(result);
+            return result;
         }
         if (const auto result = read_from_file(input_file_, raw_entry_buffer_.first); !result)
         {
-            return make_error(result);
+            return result;
         }
         return {};
     }

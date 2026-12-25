@@ -1,7 +1,7 @@
 @0x85d6840a03e71113;
 
 using Cxx = import "/capnp/c++.capnp";
-$Cxx.namespace("centipede::writer::capnproto");
+$Cxx.namespace("centipede::common");
 
 struct ValueError
 {
@@ -15,6 +15,7 @@ struct Entrypoint
 {
     localDerivs @0 : List(ValueError);
     globalDerivs @1 : List(ValueError);
+    meas @2 : ValueError;
 }
 
 struct Entry

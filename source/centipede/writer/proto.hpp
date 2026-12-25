@@ -2,19 +2,23 @@
 
 #include "centipede/data/entrypoint.hpp"
 #include "centipede/util/return_types.hpp"
-#include <capnp/message.h>
 #include <cstddef>
 #include <fstream>
+#include <memory>
 #include <string>
-#include <utility>
 #include <vector>
+
+namespace capnp
+{
+    class MallocMessageBuilder;
+}
 
 namespace centipede::writer
 {
     /**
      * @brief Class for writing capnproto data
      */
-    class Capnproto
+    class Proto
     {
       public:
         /**
@@ -29,11 +33,36 @@ namespace centipede::writer
          * @brief Constructor with configuration
          * @param config Configuration struct
          */
-        explicit Capnproto(Config config)
-            : config_{ std::move(config) }
-        {
-        }
+        explicit Proto(Config config);
 
+        /**
+         * @brief Deleted copy constructor
+         */
+        Proto(const Proto&) = delete;
+
+        /**
+         * @brief Deleted copy assignment
+         */
+        auto operator=(const Proto&) -> Proto& = delete;
+
+        /**
+         * @brief Default move constructor
+         */
+        Proto(Proto&&);
+
+        /**
+         * @brief Default move assignment
+         */
+        auto operator=(Proto&&) -> Proto&;
+
+        /**
+         * @brief Default destructor
+         */
+        ~Proto();
+
+        /**
+         * @brief Initialization
+         */
         [[nodiscard]] auto init() -> VoidError;
 
         template <std::size_t NLocals, std::size_t NGlobals>
@@ -55,12 +84,12 @@ namespace centipede::writer
       private:
         Config config_;
         std::ofstream output_file_;
-        capnp::MallocMessageBuilder message_;
+        std::unique_ptr<capnp::MallocMessageBuilder> message_;
         std::vector<EntryPoint<>> entrypoints_;
     };
 
     template <std::size_t NLocals, std::size_t NGlobals>
-    auto Capnproto::add_entrypoint(const EntryPoint<NLocals, NGlobals>& entrypoint) -> VoidError
+    auto Proto::add_entrypoint(const EntryPoint<NLocals, NGlobals>& entrypoint) -> VoidError
     {
         entrypoints_.push_back(entrypoint);
         return {};
