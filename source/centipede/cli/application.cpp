@@ -17,6 +17,7 @@
 #include <glaze/json/read.hpp>
 #include <glaze/json/write.hpp>
 #include <map>
+#include <memory>
 #include <ranges>
 #include <sol/error.hpp>
 #include <spdlog/spdlog.h>
@@ -247,7 +248,7 @@ namespace centipede::cli
 
     auto Application::init() -> VoidError
     {
-        reader_ = reader::Binary{ { .in_filename = config_.input.data_filename } };
+        reader_ = std::make_unique<Reader>(reader::Binary{ { .in_filename = config_.input.data_filename } });
         spdlog::debug("Use the configuration:\n{}", config_.engine);
 
         results_.reserve(config_.num_of_runs);
@@ -260,7 +261,7 @@ namespace centipede::cli
                     return set_global_initial_values_from_file(config_.input.init_par);
                 })
             .and_then([this] -> VoidError
-                      { return reader_.visit([](auto& reader) -> VoidError { return reader.init(); }); });
+                      { return reader_->visit([](auto& reader) -> VoidError { return reader.init(); }); });
     }
 
     auto Application::use_config(const std::string& filename) -> VoidError
@@ -392,7 +393,7 @@ namespace centipede::cli
     auto Application::run() -> VoidError
     {
         spdlog::info("Starting the data analysis with {} run(s)", config_.num_of_runs);
-        return reader_.visit(
+        return reader_->visit(
             [this](auto& reader) -> auto
             {
                 return api_->visit(

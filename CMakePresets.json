@@ -23,6 +23,21 @@
       }
     },
     {
+      "name": "perf-mac",
+      "inherits": "default",
+      "displayName": "perf-mac",
+      "description": "performance buid in macOS",
+      "binaryDir": "${sourceDir}/build-macos",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_GENERATOR": "Xcode",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++",
+        "CMAKE_EXE_LINKER_FLAGS": "-lc++abi"
+      }
+    },
+    {
       "name": "debug-gcc",
       "inherits": "default",
       "displayName": "debug gcc build",

@@ -1,5 +1,5 @@
 #include "centipede/centipede.hpp"
-#include "shared.hpp"
+#include "utils.hpp"
 #include <gtest/gtest.h>
 #include <vector>
 

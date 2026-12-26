@@ -1,20 +1,25 @@
 #pragma once
 
 #include "centipede/data/entrypoint.hpp"
+#include "centipede/util/common_definitions.hpp"
 #include "centipede/util/return_types.hpp"
-#include <capnp/message.h>
 #include <cstddef>
 #include <fstream>
+#include <memory>
 #include <string>
-#include <utility>
 #include <vector>
+
+namespace centipede::internal
+{
+    class ProtoMessageWriter;
+}
 
 namespace centipede::writer
 {
     /**
      * @brief Class for writing capnproto data
      */
-    class Capnproto
+    class Proto
     {
       public:
         /**
@@ -23,17 +28,45 @@ namespace centipede::writer
         struct Config
         {
             std::string out_filename = "output.proto"; //!< Output binary filename.
+            std::size_t buffer_size =
+                common::writer_default_buffer_size; //!< Buffer size of the message writer. A small buffer size will
+                                                    //!< cause more system calls, thus less performant.
         };
 
         /**
          * @brief Constructor with configuration
          * @param config Configuration struct
          */
-        explicit Capnproto(Config config)
-            : config_{ std::move(config) }
-        {
-        }
+        explicit Proto(Config config);
 
+        /**
+         * @brief Deleted copy constructor
+         */
+        Proto(const Proto&) = delete;
+
+        /**
+         * @brief Deleted copy assignment
+         */
+        auto operator=(const Proto&) -> Proto& = delete;
+
+        /**
+         * @brief Default move constructor
+         */
+        Proto(Proto&&);
+
+        /**
+         * @brief Default move assignment
+         */
+        auto operator=(Proto&&) -> Proto&;
+
+        /**
+         * @brief Default destructor
+         */
+        ~Proto();
+
+        /**
+         * @brief Initialization
+         */
         [[nodiscard]] auto init() -> VoidError;
 
         template <std::size_t NLocals, std::size_t NGlobals>
@@ -50,17 +83,17 @@ namespace centipede::writer
 
         auto write_current_entry() -> ResultError<std::size_t>;
 
-        void close() { output_file_.close(); };
+        void close();
 
       private:
         Config config_;
         std::ofstream output_file_;
-        capnp::MallocMessageBuilder message_;
+        std::unique_ptr<internal::ProtoMessageWriter> message_writer_;
         std::vector<EntryPoint<>> entrypoints_;
     };
 
     template <std::size_t NLocals, std::size_t NGlobals>
-    auto Capnproto::add_entrypoint(const EntryPoint<NLocals, NGlobals>& entrypoint) -> VoidError
+    auto Proto::add_entrypoint(const EntryPoint<NLocals, NGlobals>& entrypoint) -> VoidError
     {
         entrypoints_.push_back(entrypoint);
         return {};

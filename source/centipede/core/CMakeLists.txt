@@ -10,9 +10,9 @@ target_sources(
                 engines/engine_log.hpp
                 engines/master_engine.hpp
                 engines/par_id_map.hpp
-                engines/result.hpp
                 api.hpp
                 config.hpp
+                result.hpp
 )
 target_compile_definitions(
     core

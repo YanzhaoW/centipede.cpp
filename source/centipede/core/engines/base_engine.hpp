@@ -3,7 +3,7 @@
 #include "centipede/core/config.hpp"
 #include "centipede/core/engines/engine_log.hpp"
 #include "centipede/core/engines/par_id_map.hpp"
-#include "centipede/core/engines/result.hpp"
+#include "centipede/core/result.hpp"
 #include "centipede/data/entry.hpp"
 #include "centipede/util/common_functions.hpp"
 #include "centipede/util/error_code.hpp"

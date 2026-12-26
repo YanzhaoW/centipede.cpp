@@ -41,6 +41,7 @@ class CentipedeRecipe(ConanFile):
     def package_info(self):
         self.cpp_info.defines = ["EIGEN_RUNTIME_NO_MALLOC"]
         if self.options.enable_libassert:
+            self.cpp_info.defines.append("KJ_STD_COMPAT")
             self.cpp_info.defines.append("HAS_LIBASSERT")
             self.cpp_info.defines.append("LIBASSERT_LOWERCASE")
         self.cpp_info.libs = ["centipede"]
@@ -50,7 +51,7 @@ class CentipedeRecipe(ConanFile):
         # self.requires("cli11/2.6.0")  # type: ignore
         self.requires("eigen/5.0.1", transitive_headers=True)  # type: ignore
         self.requires("libassert/2.2.1", transitive_headers=True)  # type: ignore
-        self.requires("capnproto/1.5.0", options={"with_openssl": False}, transitive_headers=True)  # type: ignore
+        self.requires("capnproto/1.5.0", options={"with_openssl": False})  # type: ignore
 
         if (
             "CMAKE_ENABLE_LIB_BUILD" in os.environ
