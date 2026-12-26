@@ -7,6 +7,7 @@ add_library(centipede::centipede ALIAS core)
 target_compile_features(core PUBLIC cxx_std_26)
 target_compile_options(core PRIVATE ${common_compile_flags})
 set_target_properties(core PROPERTIES OUTPUT_NAME centipede)
+target_compile_definitions(core PUBLIC KJ_STD_COMPAT)
 
 target_sources(
     core

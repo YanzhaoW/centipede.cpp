@@ -15,6 +15,8 @@ namespace centipede::common
     constexpr auto significance_level_3_sigma = 0.0027;
     constexpr auto significance_level_5_sigma = 5.7e-7;
     constexpr auto default_chi2_factor = 50.;
+    constexpr auto writer_default_buffer_size = 1UZ << 20UZ;           // 1 MiB buffer size
+    constexpr auto writer_default_message_buffer_word_size = 8 * 1024; // 64 KiB buffer size
 
     enum class IO : uint8_t
     {

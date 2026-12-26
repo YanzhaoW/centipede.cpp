@@ -1,5 +1,4 @@
 #pragma once
-#define KJ_STD_COMPAT
 
 #include <capnp/common.h>
 #include <capnp/message.h>

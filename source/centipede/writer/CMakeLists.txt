@@ -1,11 +1,6 @@
 target_sources(
     core
-    PRIVATE binary.cpp
-    PUBLIC FILE_SET publicHeaders TYPE HEADERS FILES binary.hpp
-)
-
-target_sources(
-    core
-    PRIVATE proto.cpp
-    PUBLIC FILE_SET publicHeaders TYPE HEADERS FILES proto.hpp
+    PRIVATE proto.cpp binary.cpp
+    PUBLIC FILE_SET publicHeaders TYPE HEADERS FILES proto.hpp binary.hpp
+    PRIVATE FILE_SET privateHeaders TYPE HEADERS FILES proto_message_writer.hpp
 )

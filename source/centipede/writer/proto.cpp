@@ -1,23 +1,23 @@
-#define KJ_STD_COMPAT
-
 #include "proto.hpp"
 #include "centipede/util/error_code.hpp"
 #include "centipede/util/return_types.hpp"
+#include "centipede/writer/proto_message_writer.hpp"
 #include "entry.capnp.h"
 #include <capnp/message.h>
-#include <capnp/serialize-packed.h>
 #include <cstddef>
 #include <cstdint>
 #include <format>
 #include <fstream>
 #include <ios>
+#include <memory>
 #include <ranges>
+#include <utility>
 
 namespace centipede::writer
 {
     Proto::Proto(Config config)
         : config_{ std::move(config) }
-        , message_{ std::make_unique<capnp::MallocMessageBuilder>() }
+        , message_writer_{ nullptr }
     {
     }
 
@@ -34,13 +34,16 @@ namespace centipede::writer
         {
             return make_error("Cannot open the file {:?}", config_.out_filename);
         }
+        message_writer_ =
+            std::make_unique<internal::ProtoMessageWriter>(output_file_.native_handle(), config_.buffer_size);
 
         return {};
     }
 
     auto Proto::write_current_entry() -> ResultError<std::size_t>
     {
-        auto entry = message_->initRoot<common::Entry>();
+        auto message = message_writer_->new_message();
+        auto entry = message.initRoot<common::Entry>();
 
         auto entrypoints = entry.initEntrypoint(static_cast<uint32_t>(entrypoints_.size()));
 
@@ -48,16 +51,14 @@ namespace centipede::writer
         {
             // set measurement
             auto meas = entrypoint_out.initMeas();
-            meas.setId(0);
             meas.setValue(entrypoint_in.get_measurement().value);
             meas.setError(entrypoint_in.get_measurement().error);
 
             // set local coefficients
             const auto& locals = entrypoint_in.get_locals();
             auto local_derivs = entrypoint_out.initLocalDerivs(static_cast<uint32_t>(locals.size()));
-            for (auto [idx, local_out, local_in] : std::views::zip(std::views::iota(0U), local_derivs, locals))
+            for (auto [local_out, local_in] : std::views::zip(local_derivs, locals))
             {
-                local_out.setId(idx);
                 local_out.setValue(local_in.value);
                 local_out.setError(local_in.error);
             }
@@ -74,9 +75,15 @@ namespace centipede::writer
                 global_out.setError(global_val.error);
             }
         }
-        capnp::writePackedMessageToFd(output_file_.native_handle(), *message_);
+        message_writer_->write(message);
 
         entrypoints_.clear();
         return 0;
     }
+
+    void Proto::close()
+    {
+        message_writer_->flush();
+        output_file_.close();
+    };
 } // namespace centipede::writer

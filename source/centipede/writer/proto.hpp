@@ -1,6 +1,7 @@
 #pragma once
 
 #include "centipede/data/entrypoint.hpp"
+#include "centipede/util/common_definitions.hpp"
 #include "centipede/util/return_types.hpp"
 #include <cstddef>
 #include <fstream>
@@ -8,9 +9,9 @@
 #include <string>
 #include <vector>
 
-namespace capnp
+namespace centipede::internal
 {
-    class MallocMessageBuilder;
+    class ProtoMessageWriter;
 }
 
 namespace centipede::writer
@@ -27,6 +28,9 @@ namespace centipede::writer
         struct Config
         {
             std::string out_filename = "output.proto"; //!< Output binary filename.
+            std::size_t buffer_size =
+                common::writer_default_buffer_size; //!< Buffer size of the message writer. A small buffer size will
+                                                    //!< cause more system calls, thus less performant.
         };
 
         /**
@@ -79,12 +83,12 @@ namespace centipede::writer
 
         auto write_current_entry() -> ResultError<std::size_t>;
 
-        void close() { output_file_.close(); };
+        void close();
 
       private:
         Config config_;
         std::ofstream output_file_;
-        std::unique_ptr<capnp::MallocMessageBuilder> message_;
+        std::unique_ptr<internal::ProtoMessageWriter> message_writer_;
         std::vector<EntryPoint<>> entrypoints_;
     };
 

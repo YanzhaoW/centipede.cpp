@@ -23,6 +23,11 @@
 #include <variant>
 #include <vector>
 
+#ifdef __APPLE__
+#include <os/log.h>
+#include <os/signpost.h>
+#endif
+
 constexpr auto N_ENTRIES = 4000;
 constexpr auto MAX_N_ENTRYPOINTS = 20;
 constexpr auto N_LOCALS = 3;
@@ -146,6 +151,10 @@ auto main(int argc, char** argv) -> int
 
     auto result = app.parse(argc, argv);
 
+#ifdef __APPLE__
+    auto* const log = os_log_create("com.example.myapp", OS_LOG_CATEGORY_POINTS_OF_INTEREST);
+#endif
+
     if (result.contains("help"))
     {
         std::println("{}", app.help());
@@ -155,6 +164,10 @@ auto main(int argc, char** argv) -> int
     auto [writer, reader] = get_writer_reader(io_type, filename);
 
     auto time_point = std::chrono::steady_clock::now();
+
+#ifdef __APPLE__
+    os_signpost_event_emit(log, OS_SIGNPOST_ID_EXCLUSIVE, "Writer begin");
+#endif
     if (writer.visit([&write_entries](auto& obj) -> auto { return write_data(obj, write_entries); }) == EXIT_FAILURE)
     {
         return EXIT_FAILURE;
@@ -163,9 +176,16 @@ auto main(int argc, char** argv) -> int
                  std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - time_point));
     std::cout << std::flush;
 
+#ifdef __APPLE__
+    os_signpost_event_emit(log, OS_SIGNPOST_ID_EXCLUSIVE, "Writer complete");
+#endif
+
     auto read_entries = Entries{};
 
     time_point = std::chrono::steady_clock::now();
+#ifdef __APPLE__
+    os_signpost_event_emit(log, OS_SIGNPOST_ID_EXCLUSIVE, "Reader Begin");
+#endif
     if (reader.visit([&read_entries](auto& obj) -> auto { return read_data(obj, read_entries); }) == EXIT_FAILURE)
     {
         return EXIT_FAILURE;
@@ -173,6 +193,10 @@ auto main(int argc, char** argv) -> int
     std::println("Reader successful. Running time: {}",
                  std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - time_point));
     std::cout << std::flush;
+
+#ifdef __APPLE__
+    os_signpost_event_emit(log, OS_SIGNPOST_ID_EXCLUSIVE, "Reader complete");
+#endif
 
     if (read_entries.size() != write_entries.size())
     {

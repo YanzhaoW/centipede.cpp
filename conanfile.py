@@ -41,6 +41,7 @@ class CentipedeRecipe(ConanFile):
     def package_info(self):
         self.cpp_info.defines = ["EIGEN_RUNTIME_NO_MALLOC"]
         if self.options.enable_libassert:
+            self.cpp_info.defines.append("KJ_STD_COMPAT")
             self.cpp_info.defines.append("HAS_LIBASSERT")
             self.cpp_info.defines.append("LIBASSERT_LOWERCASE")
         self.cpp_info.libs = ["centipede"]

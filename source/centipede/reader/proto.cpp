@@ -1,5 +1,3 @@
-#define KJ_STD_COMPAT
-
 #include "proto.hpp"
 #include "centipede/data/ValueError.hpp"
 #include "centipede/reader/base.hpp"
