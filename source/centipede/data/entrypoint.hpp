@@ -85,13 +85,26 @@ namespace centipede
          */
 
         /**
-         * @brief Add a value to the local derivatives.
+         * @brief Add a value_error to the local derivatives.
          * @param value_error Local derivative value with its uncertainty.
          * @return Non-const reference to this object.
          */
         constexpr auto add_local(internal::ValueErrorConvertible<data_type> auto value_error) -> auto&
         {
             locals_.emplace_back(value_error);
+            return *this;
+        }
+
+        /**
+         * @brief Add a value and an error to the local derivatives.
+         * @param value Local coefficient value.
+         * @param error Uncertainty of the value.
+         * @return Non-const reference to this object.
+         */
+        constexpr auto add_local(std::convertible_to<data_type> auto value, std::convertible_to<data_type> auto error)
+            -> auto&
+        {
+            locals_.emplace_back(static_cast<data_type>(value), static_cast<data_type>(error));
             return *this;
         }
 
@@ -104,7 +117,23 @@ namespace centipede
         constexpr auto add_global(std::integral auto index, internal::ValueErrorConvertible<data_type> auto value)
             -> auto&
         {
-            globals_.emplace_back(static_cast<uint32_t>(index), static_cast<data_type>(value));
+            globals_.emplace_back(static_cast<uint32_t>(index), value);
+            return *this;
+        }
+
+        /**
+         * @brief Add an index-value pair to the global derivatives.
+         * @param index Global parameter ID (0-based indexing).
+         * @param value Global derivative value with uncertainty.
+         * @return Non-const reference to this object.
+         */
+        constexpr auto add_global(std::integral auto index,
+                                  std::convertible_to<data_type> auto value,
+                                  std::convertible_to<data_type> auto error) -> auto&
+        {
+            globals_.emplace_back(
+                static_cast<uint32_t>(index),
+                ValueError<data_type>{ static_cast<data_type>(value), static_cast<data_type>(error) });
             return *this;
         }
 

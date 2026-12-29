@@ -8,6 +8,13 @@ target_compile_features(core PUBLIC cxx_std_26)
 target_compile_options(core PRIVATE ${common_compile_flags})
 set_target_properties(core PROPERTIES OUTPUT_NAME centipede)
 target_compile_definitions(core PUBLIC KJ_STD_COMPAT)
+target_compile_definitions(
+    core
+    PRIVATE
+        CENTIPEDE_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
+        CENTIPEDE_VERSION_MINOR=${PROJECT_VERSION_MINOR}
+        CENTIPEDE_VERSION_PATCH=${PROJECT_VERSION_PATCH}
+)
 
 target_sources(
     core
@@ -23,7 +30,10 @@ target_sources(
 )
 
 target_link_libraries(core PUBLIC Eigen3::Eigen)
-target_link_libraries(core PRIVATE magic_enum::magic_enum)
+target_link_libraries(
+    core
+    PRIVATE magic_enum::magic_enum CapnProto::capnp
+)
 
 if(libassert_FOUND)
     message(STATUS "Libassert is available")

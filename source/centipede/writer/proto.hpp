@@ -5,6 +5,7 @@
 #include "centipede/util/common_definitions.hpp"
 #include "centipede/util/return_types.hpp"
 #include <cstddef>
+#include <cstdint>
 #include <fstream>
 #include <memory>
 #include <string>
@@ -32,6 +33,9 @@ namespace centipede::writer
             std::size_t buffer_size =
                 common::writer_default_buffer_size; //!< Buffer size of the message writer. A small buffer size will
                                                     //!< cause more system calls, thus less performant.
+            std::uint64_t num_of_globals = 0;       //!< The number of global parameters.
+            // NOLINTNEXTLINE (readability-redundant-member-init)
+            std::vector<std::uint64_t> fixed_global_ids = {}; //!< The global fixed parameter IDs.
         };
 
         /**
@@ -97,6 +101,8 @@ namespace centipede::writer
         std::size_t current_n_points_ = 0;
         std::unique_ptr<internal::ProtoMessageWriter> message_writer_;
         internal::Cluster<ClusterEntryPoint> entrypoints_;
+
+        void write_meta_info();
     };
 
     auto Proto::add_entrypoint(const auto& entrypoint) -> VoidError

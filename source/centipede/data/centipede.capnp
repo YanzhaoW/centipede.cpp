@@ -1,7 +1,7 @@
 @0x85d6840a03e71113;
 
 using Cxx = import "/capnp/c++.capnp";
-$Cxx.namespace("centipede::common");
+$Cxx.namespace("centipede::proto");
 
 struct ValueError
 {
@@ -27,4 +27,18 @@ struct Entrypoint
 struct Entry
 {
     entrypoint @0 : List(Entrypoint);
+}
+
+struct ProgramVersion
+{
+    major @0 : UInt32;
+    minor @1 : UInt32;
+    patch @2 : UInt32;
+}
+
+struct MetaInfo
+{
+    programVersion @0 : ProgramVersion;
+    numOfGlobals @1 : UInt64;
+    fixedGlobalsIds @2 : List(UInt64);
 }

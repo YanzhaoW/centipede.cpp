@@ -9,7 +9,7 @@ target_sources(
         test_capnproto_writer.cpp
         test_cluster.cpp
         test_eigen_engine.cpp
-        test_entry.cpp
+        test_entrypoint.cpp
         test_formatter.cpp
         test_master_engine.cpp
         test_proto_reader.cpp

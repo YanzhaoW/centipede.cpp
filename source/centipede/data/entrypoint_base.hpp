@@ -195,7 +195,7 @@ namespace centipede::internal
         }
 
         /**
-         * @brief Set the measurement of the current entry point.
+         * @brief Set the measurement and its uncertainty of the current entry point with an ValueError.
          * @param self The dynamic reference to the caller.
          * @param value_error Measurement value with uncertainty.
          * @return Universal reference to the caller.
@@ -204,6 +204,21 @@ namespace centipede::internal
             -> auto&&
         {
             self.measurement_ = ValueError<data_type>{ value_error };
+            return std::forward<decltype(self)>(self);
+        }
+
+        /**
+         * @brief Set the measurement of the current entry point with a value and an error.
+         * @param self The dynamic reference to the caller.
+         * @param value Measurement value.
+         * @param error its uncertainty.
+         * @return Universal reference to the caller.
+         */
+        constexpr auto set_measurement(this auto&& self,
+                                       std::convertible_to<data_type> auto value,
+                                       std::convertible_to<data_type> auto error) -> auto&&
+        {
+            self.measurement_ = ValueError<data_type>{ value, error };
             return std::forward<decltype(self)>(self);
         }
 

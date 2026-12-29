@@ -70,7 +70,7 @@ namespace centipede
             {
                 return std::format("Error {:?}.", convert_error_to_str(error_));
             }
-            return std::format("Error {:?}. {}", convert_error_to_str(error_), message_);
+            return std::format("Error {:?}: {}", convert_error_to_str(error_), message_);
         };
 
         /**
