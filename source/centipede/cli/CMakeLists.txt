@@ -11,6 +11,7 @@ target_sources(
                 application.hpp
                 config.hpp
                 cxxopts_formatter.hpp
+                data_printer.hpp
                 location_identifier.hpp
                 lua_connector.hpp
     PRIVATE application.cpp lua_connector.cpp

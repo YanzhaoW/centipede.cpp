@@ -32,15 +32,33 @@ TEST(dynamic_entrypoint, setters)
 {
     // NOLINTBEGIN (cppcoreguidelines-avoid-magic-numbers)
     auto entry = centipede::EntryPoint{};
-    entry.set_locals(1.F, 3.F).set_globals(std::pair{ 3, 1. }, std::pair{ 10, 2. }, std::pair{ 11, 3. });
-    entry.set_locals(1.F, 3.F).set_globals(std::pair{ 3, 1.F }, std::pair{ 10, 2. }, std::pair{ 11, 3. });
-    auto is_equal = entry.get_locals() == centipede::EntryPoint<>::LocalDerivs{ ValueError{ 1.F }, ValueError{ 3.F } };
-    EXPECT_TRUE(is_equal);
-    is_equal = entry.get_globals() == centipede::EntryPoint<>::GlobalDerivs{ std::pair{ 3, ValueError{ 1.F } },
-                                                                             std::pair{ 10, ValueError{ 2.F } },
-                                                                             std::pair{ 11, ValueError{ 3.F } } };
+    entry.reserve_globals(2);
+    entry.reserve_locals(2);
+    entry.add_global(0, 2., 1.);
+    entry.add_global(1, 2., 1.);
+    entry.add_local(1., 0.5);
+    entry.add_local(2., 1.);
+    entry.set_measurement(3.0, 1.0);
+
+    const auto other_entry =
+        centipede::EntryPoint{}
+            .set_globals(std::pair{ 0, ValueError{ 2.F, 1.F } }, std::pair{ 1, ValueError{ 2.F, 1.F } })
+            .set_locals(ValueError{ 1.F, 0.5F }, ValueError{ 2.F, 1.F })
+            .set_measurement(ValueError{ 3.F, 1.F });
+    const auto is_equal = entry == other_entry;
     // NOLINTEND (cppcoreguidelines-avoid-magic-numbers)
     EXPECT_TRUE(is_equal);
+}
+
+TEST(dynamic_entrypoint, add_value)
+{
+    auto entry = centipede::EntryPoint{}.set_locals(1.F).set_globals(std::pair{ 1U, 1.F }).set_measurement(1.);
+
+    entry.reset();
+
+    EXPECT_EQ(entry.get_globals().size(), 0);
+    EXPECT_EQ(entry.get_locals().size(), 0);
+    EXPECT_EQ(entry.get_measurement(), ValueError{ 0.F });
 }
 
 TEST(static_entrypoint, clear)

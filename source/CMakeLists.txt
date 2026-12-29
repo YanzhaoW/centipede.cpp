@@ -17,4 +17,11 @@ if(NOT ENABLE_LIB_BUILD)
     set_target_properties(exe PROPERTIES OUTPUT_NAME centipede)
     target_compile_definitions(exe PRIVATE CXXOPTS_NO_EXCEPTIONS)
     target_link_libraries(exe PRIVATE centipede::cli)
+    target_compile_definitions(
+        exe
+        PRIVATE
+            CENTIPEDE_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
+            CENTIPEDE_VERSION_MINOR=${PROJECT_VERSION_MINOR}
+            CENTIPEDE_VERSION_PATCH=${PROJECT_VERSION_PATCH}
+    )
 endif()

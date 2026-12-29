@@ -16,6 +16,8 @@ namespace centipede
         success,                         //!< No error. All good!
         any,                             //!< general error types with custom message
         api_incomp_n_locals,             //!< Incompatible number of local variables from the current entrypoint.
+        major_version_mismatch,          //!< Major version is mismatched.
+        invalid_proto_data,              //!< Invalid proto input data.
         writer_neg_or_zero_sigma,        //!< Zero or negative sigma occurs. See @ref writer::Binary.
         writer_buffer_overflow,          //!< Buffer size is too small for a new entry occurs. See @ref writer::Binary.
         writer_entrypoint_rejected,      //!< Entrypoint is rejected due to absence of non-zero derivs. See @ref

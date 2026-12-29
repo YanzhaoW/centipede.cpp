@@ -2,7 +2,7 @@ set(CAPNPC_OUTPUT_DIR "${CMAKE_BINARY_DIR}/source")
 
 file(MAKE_DIRECTORY "${CAPNPC_OUTPUT_DIR}")
 
-capnp_generate_cpp(CAPNP_SRCS CAPNP_HDRS entry.capnp)
+capnp_generate_cpp(CAPNP_SRCS CAPNP_HDRS centipede.capnp)
 
 set_source_files_properties(
     ${CAPNP_SRCS}
@@ -25,8 +25,6 @@ target_sources(
                 entrypoint_base.hpp
     PRIVATE FILE_SET privateHeaders TYPE HEADERS FILES ${CAPNP_HDRS}
 )
-
-target_link_libraries(core PRIVATE CapnProto::capnp)
 
 # TODO: capnproto will implement target integration with codegen
 add_custom_target(generate_entry_capnp DEPENDS ${CAPNP_SRCS} ${CAPNP_HDRS})

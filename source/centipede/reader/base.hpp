@@ -149,7 +149,18 @@ namespace centipede::reader
              *
              * @return Returns true while iteration is not finished.
              */
-            auto operator!=(const Sentinel& /*unused*/) const -> bool { return reader_->status_ == Error::invalid; }
+            auto operator!=(Sentinel /*unused*/) const noexcept -> bool { return reader_->status_ == Error::invalid; }
+
+            auto operator==(Sentinel sentinel) const noexcept -> bool { return not this->operator!=(sentinel); }
+
+            friend auto operator!=(Sentinel sentinel, const Iterator<T>& obj) noexcept -> bool
+            {
+                return obj != sentinel;
+            }
+            friend auto operator==(Sentinel sentinel, const Iterator<T>& obj) noexcept -> bool
+            {
+                return obj == sentinel;
+            }
 
           private:
             T* reader_{};       //!< Associated Binary reader instance.

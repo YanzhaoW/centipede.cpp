@@ -4,6 +4,7 @@
 #include "centipede/reader/base.hpp"
 #include "centipede/util/return_types.hpp"
 #include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <span>
 #include <string>
@@ -90,12 +91,23 @@ namespace centipede::reader
 
         [[nodiscard]] auto get_config() const -> const auto& { return config_; }
 
+        [[nodiscard]] auto get_fixed_global_ids() const -> const auto& { return fixed_global_ids_; }
+
+        [[nodiscard]] auto get_num_of_globals() const -> const auto& { return num_of_globals_; }
+
+        [[nodiscard]] auto get_input_data_version_str() const -> const auto& { return input_data_version_str_; }
+
       private:
         using DataType = float;
         Config config_;
+        std::uint64_t num_of_globals_ = 0;            //!< The number of global parameters.
+        std::vector<std::uint64_t> fixed_global_ids_; //!< The global fixed parameter IDs.
         std::unique_ptr<internal::ProtoMessageReader> message_reader_;
+        std::string input_data_version_str_;
         std::vector<EntryPoint<>> entrypoints_;
         std::size_t current_n_points_ = 0;
+
+        [[nodiscard]] auto read_meta_info() -> VoidError;
     };
 
 } // namespace centipede::reader
